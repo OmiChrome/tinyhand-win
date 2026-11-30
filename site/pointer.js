@@ -1,42 +1,44 @@
 (function () {
   const HANDS = [
-    {id: 'lavender', name: 'Lavender toy', src: 'assets/hands/lavender.png', w: 257, h: 380, tip: [95.3, 12.0], wrist: [127.8, 368.6], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'glove', name: 'Cursor glove', src: 'assets/hands/glove.png', w: 254, h: 380, tip: [93.9, 12.3], wrist: [128.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'coral', name: 'Coral vinyl', src: 'assets/hands/coral.png', w: 317, h: 380, tip: [100.6, 11.4], wrist: [153.9, 369.2], stick: ['#ffffff', '#e7e3df', '#c9c3bd'], ink: '#ff2a1f'},
-    {id: 'plush', name: 'Plush', src: 'assets/hands/plush.png', w: 303, h: 380, tip: [106.4, 11.0], wrist: [142.3, 369.6], stick: ['#f1dcb6', '#d6b383', '#a9824f'], ink: '#2f86f0'},
-    {id: 'robot', name: 'Robot', src: 'assets/hands/robot.png', w: 345, h: 380, tip: [116.1, 11.8], wrist: [181.3, 368.8], stick: ['#e2e5e8', '#b6bbc1', '#7d838a'], ink: '#16a87a'},
-    {id: 'pink', name: 'Bubblegum', src: 'assets/hands/pink.png', w: 245, h: 380, tip: [87.8, 12.4], wrist: [122.5, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ee4f98'},
-    {id: 'blue', name: 'Sky', src: 'assets/hands/blue.png', w: 251, h: 380, tip: [90.4, 12.4], wrist: [125.7, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
-    {id: 'mint', name: 'Mint', src: 'assets/hands/mint.png', w: 255, h: 380, tip: [94.5, 12.3], wrist: [128.6, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#16a87a'},
-    {id: 'lemon', name: 'Lemon', src: 'assets/hands/lemon.png', w: 251, h: 380, tip: [92.1, 12.3], wrist: [125.5, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f2b705'},
-    {id: 'black', name: 'Midnight', src: 'assets/hands/black.png', w: 244, h: 380, tip: [81.1, 12.3], wrist: [121.9, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1d1d21'},
-    {id: 'chrome', name: 'Chrome', src: 'assets/hands/chrome.png', w: 251, h: 380, tip: [87.2, 12.3], wrist: [124.1, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#6b7380'},
-    {id: 'holo', name: 'Holo', src: 'assets/hands/holo.png', w: 239, h: 380, tip: [85.5, 12.6], wrist: [116.4, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'fuzzy', name: 'Fuzzy', src: 'assets/hands/fuzzy.png', w: 255, h: 380, tip: [93.9, 12.3], wrist: [128.7, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'wood', name: 'Wood', src: 'assets/hands/wood.png', w: 250, h: 380, tip: [92.7, 12.2], wrist: [127.2, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
-    {id: 'marble', name: 'Marble', src: 'assets/hands/marble.png', w: 253, h: 380, tip: [89.8, 12.4], wrist: [127.4, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#6b7380'},
-    {id: 'terrazzo', name: 'Terrazzo', src: 'assets/hands/terrazzo.png', w: 254, h: 380, tip: [89.1, 12.5], wrist: [123.4, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
-    {id: 'glass', name: 'Glass', src: 'assets/hands/glass.png', w: 251, h: 380, tip: [88.3, 12.8], wrist: [128.6, 367.9], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1597e5'},
-    {id: 'jelly', name: 'Jelly', src: 'assets/hands/jelly.png', w: 247, h: 380, tip: [88.4, 12.8], wrist: [121.1, 367.9], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#a33fe6'},
-    {id: 'pastel', name: 'Pastel', src: 'assets/hands/pastel.png', w: 252, h: 380, tip: [91.9, 12.3], wrist: [127.9, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ee4f98'},
-    {id: 'pixel', name: 'Pixel', src: 'assets/hands/pixel.png', w: 261, h: 380, tip: [105.7, 11.6], wrist: [131.0, 369.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1d1d21'},
-    {id: 'lowpoly', name: 'Low poly', src: 'assets/hands/lowpoly.png', w: 251, h: 380, tip: [89.3, 12.3], wrist: [125.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'knit', name: 'Knit', src: 'assets/hands/knit.png', w: 243, h: 380, tip: [89.0, 12.6], wrist: [117.2, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
-    {id: 'skeleton', name: 'Skeleton', src: 'assets/hands/skeleton.png', w: 241, h: 380, tip: [84.8, 13.6], wrist: [123.1, 367.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
-    {id: 'astro', name: 'Astronaut', src: 'assets/hands/astro.png', w: 241, h: 380, tip: [88.9, 12.0], wrist: [121.3, 368.7], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
-    {id: 'space', name: 'Space', src: 'assets/hands/space.png', w: 246, h: 380, tip: [86.8, 12.3], wrist: [122.6, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ff2a1f'},
-    {id: 'monster', name: 'Monster', src: 'assets/hands/monster.png', w: 255, h: 380, tip: [96.5, 11.5], wrist: [122.8, 369.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
-    {id: 'water', name: 'Water', src: 'assets/hands/water.png', w: 251, h: 380, tip: [89.3, 12.7], wrist: [128.5, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1597e5'},
-    {id: 'lava', name: 'Lava', src: 'assets/hands/lava.png', w: 249, h: 380, tip: [86.0, 12.7], wrist: [122.7, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
-    {id: 'grass', name: 'Grass', src: 'assets/hands/grass.png', w: 247, h: 380, tip: [88.9, 11.9], wrist: [123.0, 368.7], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
-    {id: 'cactus', name: 'Cactus', src: 'assets/hands/cactus.png', w: 225, h: 380, tip: [89.4, 12.6], wrist: [119.6, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
-    {id: 'choco', name: 'Chocolate', src: 'assets/hands/choco.png', w: 243, h: 380, tip: [86.7, 12.4], wrist: [119.7, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
-    {id: 'cloud', name: 'Cloud', src: 'assets/hands/cloud.png', w: 255, h: 380, tip: [90.6, 12.3], wrist: [127.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
-    {id: 'mech', name: 'Mech', src: 'assets/hands/mech.png', w: 260, h: 380, tip: [70.2, 5.3], wrist: [140.1, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
-    {id: 'neon', name: 'Neon', src: 'assets/hands/neon.png', w: 249, h: 380, tip: [79.9, 5.3], wrist: [129.8, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#e0309a'},
-    {id: 'leaf', name: 'Leaf', src: 'assets/hands/leaf.png', w: 242, h: 380, tip: [66.3, 5.3], wrist: [129.0, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
-    {id: 'cookie', name: 'Gingerbread', src: 'assets/hands/cookie.png', w: 249, h: 380, tip: [70.6, 5.3], wrist: [128.3, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
+    {id: 'lavender', name: 'Lavender toy', src: 'assets/hands/lavender.webp', w: 257, h: 380, tip: [95.3, 12.0], wrist: [127.8, 368.6], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'glove', name: 'Cursor glove', src: 'assets/hands/glove.webp', w: 254, h: 380, tip: [93.9, 12.3], wrist: [128.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'coral', name: 'Coral vinyl', src: 'assets/hands/coral.webp', w: 317, h: 380, tip: [100.6, 11.4], wrist: [153.9, 369.2], stick: ['#ffffff', '#e7e3df', '#c9c3bd'], ink: '#ff2a1f'},
+    {id: 'plush', name: 'Plush', src: 'assets/hands/plush.webp', w: 303, h: 380, tip: [106.4, 11.0], wrist: [142.3, 369.6], stick: ['#f1dcb6', '#d6b383', '#a9824f'], ink: '#2f86f0'},
+    {id: 'robot', name: 'Robot', src: 'assets/hands/robot.webp', w: 345, h: 380, tip: [116.1, 11.8], wrist: [181.3, 368.8], stick: ['#e2e5e8', '#b6bbc1', '#7d838a'], ink: '#16a87a'},
+    {id: 'pink', name: 'Bubblegum', src: 'assets/hands/pink.webp', w: 245, h: 380, tip: [87.8, 12.4], wrist: [122.5, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ee4f98'},
+    {id: 'blue', name: 'Sky', src: 'assets/hands/blue.webp', w: 251, h: 380, tip: [90.4, 12.4], wrist: [125.7, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
+    {id: 'mint', name: 'Mint', src: 'assets/hands/mint.webp', w: 255, h: 380, tip: [94.5, 12.3], wrist: [128.6, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#16a87a'},
+    {id: 'lemon', name: 'Lemon', src: 'assets/hands/lemon.webp', w: 251, h: 380, tip: [92.1, 12.3], wrist: [125.5, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f2b705'},
+    {id: 'black', name: 'Midnight', src: 'assets/hands/black.webp', w: 244, h: 380, tip: [81.1, 12.3], wrist: [121.9, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1d1d21'},
+    {id: 'chrome', name: 'Chrome', src: 'assets/hands/chrome.webp', w: 251, h: 380, tip: [87.2, 12.3], wrist: [124.1, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#6b7380'},
+    {id: 'holo', name: 'Holo', src: 'assets/hands/holo.webp', w: 239, h: 380, tip: [85.5, 12.6], wrist: [116.4, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'fuzzy', name: 'Fuzzy', src: 'assets/hands/fuzzy.webp', w: 255, h: 380, tip: [93.9, 12.3], wrist: [128.7, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'wood', name: 'Wood', src: 'assets/hands/wood.webp', w: 250, h: 380, tip: [92.7, 12.2], wrist: [127.2, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
+    {id: 'marble', name: 'Marble', src: 'assets/hands/marble.webp', w: 253, h: 380, tip: [89.8, 12.4], wrist: [127.4, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#6b7380'},
+    {id: 'terrazzo', name: 'Terrazzo', src: 'assets/hands/terrazzo.webp', w: 254, h: 380, tip: [89.1, 12.5], wrist: [123.4, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
+    {id: 'glass', name: 'Glass', src: 'assets/hands/glass.webp', w: 251, h: 380, tip: [88.3, 12.8], wrist: [128.6, 367.9], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1597e5'},
+    {id: 'jelly', name: 'Jelly', src: 'assets/hands/jelly.webp', w: 247, h: 380, tip: [88.4, 12.8], wrist: [121.1, 367.9], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#a33fe6'},
+    {id: 'pastel', name: 'Pastel', src: 'assets/hands/pastel.webp', w: 252, h: 380, tip: [91.9, 12.3], wrist: [127.9, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ee4f98'},
+    {id: 'pixel', name: 'Pixel', src: 'assets/hands/pixel.webp', w: 261, h: 380, tip: [105.7, 11.6], wrist: [131.0, 369.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1d1d21'},
+    {id: 'lowpoly', name: 'Low poly', src: 'assets/hands/lowpoly.webp', w: 251, h: 380, tip: [89.3, 12.3], wrist: [125.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'knit', name: 'Knit', src: 'assets/hands/knit.webp', w: 243, h: 380, tip: [89.0, 12.6], wrist: [117.2, 368.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#8754f2'},
+    {id: 'skeleton', name: 'Skeleton', src: 'assets/hands/skeleton.webp', w: 241, h: 380, tip: [84.8, 13.6], wrist: [123.1, 367.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
+    {id: 'astro', name: 'Astronaut', src: 'assets/hands/astro.webp', w: 241, h: 380, tip: [88.9, 12.0], wrist: [121.3, 368.7], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
+    {id: 'space', name: 'Space', src: 'assets/hands/space.webp', w: 246, h: 380, tip: [86.8, 12.3], wrist: [122.6, 368.4], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#ff2a1f'},
+    {id: 'monster', name: 'Monster', src: 'assets/hands/monster.webp', w: 255, h: 380, tip: [96.5, 11.5], wrist: [122.8, 369.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
+    {id: 'water', name: 'Water', src: 'assets/hands/water.webp', w: 251, h: 380, tip: [89.3, 12.7], wrist: [128.5, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#1597e5'},
+    {id: 'lava', name: 'Lava', src: 'assets/hands/lava.webp', w: 249, h: 380, tip: [86.0, 12.7], wrist: [122.7, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
+    {id: 'grass', name: 'Grass', src: 'assets/hands/grass.webp', w: 247, h: 380, tip: [88.9, 11.9], wrist: [123.0, 368.7], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
+    {id: 'cactus', name: 'Cactus', src: 'assets/hands/cactus.webp', w: 225, h: 380, tip: [89.4, 12.6], wrist: [119.6, 368.0], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
+    {id: 'choco', name: 'Chocolate', src: 'assets/hands/choco.webp', w: 243, h: 380, tip: [86.7, 12.4], wrist: [119.7, 368.2], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
+    {id: 'cloud', name: 'Cloud', src: 'assets/hands/cloud.webp', w: 255, h: 380, tip: [90.6, 12.3], wrist: [127.3, 368.3], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#2f86f0'},
+    {id: 'mech', name: 'Mech', src: 'assets/hands/mech.webp', w: 260, h: 380, tip: [70.2, 5.3], wrist: [140.1, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#f0561d'},
+    {id: 'neon', name: 'Neon', src: 'assets/hands/neon.webp', w: 249, h: 380, tip: [79.9, 5.3], wrist: [129.8, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#e0309a'},
+    {id: 'leaf', name: 'Leaf', src: 'assets/hands/leaf.webp', w: 242, h: 380, tip: [66.3, 5.3], wrist: [129.0, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#3e9e2e'},
+    {id: 'cookie', name: 'Gingerbread', src: 'assets/hands/cookie.webp', w: 249, h: 380, tip: [70.6, 5.3], wrist: [128.3, 372.1], stick: ['#3a3a3e', '#121214', '#000000'], ink: '#9a5e2c'},
   ];
+  // Icons only need a small copy; the full image loads once a hand is picked.
+  HANDS.forEach(h => { h.thumb = h.src.replace('assets/hands/', 'assets/hands/thumbs/'); });
   const PURPLE = '#8754f2';
   const RED = '#ff2a1f';
   const FADE_AFTER = 3000;
@@ -180,7 +182,7 @@
         const hand = HANDS.find(h => h.id === id);
         b.setAttribute('aria-label', hand ? hand.name : 'Laser dot');
         b.title = hand ? hand.name : 'Laser dot';
-        b.innerHTML = hand ? `<img src="${opts.base + hand.src}" alt="">` : '<span class="th-laser-dot"></span>';
+        b.innerHTML = hand ? `<img src="${opts.base + hand.thumb}" alt="">` : '<span class="th-laser-dot"></span>';
         b.addEventListener('click', () => setStyle(id));
         toolbar.appendChild(b);
       });

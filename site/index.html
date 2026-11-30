@@ -268,7 +268,7 @@ kbd { font: 500 12px var(--mono); color: var(--fg); padding: 3px 6px; border-rad
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function iconHTML(hand) {
-    return hand.src ? `<img src="${hand.src}" alt="">` : '<span class="laser"></span>';
+    return hand.thumb ? `<img src="${hand.thumb}" alt="">` : '<span class="laser"></span>';
   }
   function pick(id, e) {
     if (api.active && api.style === id) {
