@@ -1,6 +1,7 @@
 """Build assets/AppIcon.ico (and AppIcon.png) from the original app icon in the tinyhand submodule.
 
 Usage: python -I scripts/make-ico.py
+Then shrink both losslessly: python -I scripts/optimize-images.py assets/AppIcon.ico assets/AppIcon.png
 """
 from pathlib import Path
 
