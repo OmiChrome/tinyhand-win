@@ -1,0 +1,135 @@
+name: Linux
+
+# Builds TinyHand for Linux, makes the Arch package from it, and tries that package out on virtual
+# screens: X11 with and without a compositor, and Wayland under Sway and KDE's KWin.
+# build.yml runs it for every change, release.yml before publishing.
+on:
+  workflow_call:
+    inputs:
+      delta:
+        description: Also make a small update from the last release
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    # The oldest runner: what is built here runs on every distribution with the same or a newer glibc.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install what the native compiler and Velopack need
+        run: sudo apt-get update -q && sudo apt-get install -y -q clang zlib1g-dev zstd squashfs-tools
+
+      - name: Fetch previous release for delta updates
+        if: inputs.delta
+        continue-on-error: true
+        run: |
+          dotnet tool restore
+          dotnet vpk download http --url https://omichrome.github.io/tinyhand-win/updates --channel linux -o Releases
+
+      - name: Build and pack
+        run: ./scripts/pack-linux.sh
+
+      - name: The AppImage starts
+        run: test "$(APPIMAGE_EXTRACT_AND_RUN=1 Releases/TinyHand-linux-x86_64.AppImage --version)" = "$(cat VERSION)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: Releases/TinyHand-linux-x86_64.*
+
+      - name: Collect update feed
+        run: |
+          v=$(cat VERSION)
+          mkdir feed
+          cp Releases/releases.linux.json "Releases/TinyHand-$v-linux-full.nupkg" feed/
+          cp "Releases/TinyHand-$v-linux-delta.nupkg" feed/ || echo "no delta update"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feed-linux
+          path: feed
+
+  arch:
+    needs: build
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: packaging/arch
+
+      - name: Make the Arch package
+        run: |
+          set -eu
+          useradd build
+          cd packaging/arch
+          chown -R build .
+          # Dependencies are checked when it gets installed, in the tests.
+          runuser -u build -- env TINYHAND_VERSION="$(cat ../../VERSION)" makepkg --nodeps
+          mv tinyhand-*.pkg.tar.zst tinyhand-linux-x86_64.pkg.tar.zst
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: packaging/arch/tinyhand-linux-x86_64.pkg.tar.zst
+
+  test:
+    needs: arch
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --cap-add=SYS_NICE # Sway and KWin refuse to start without it
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: X11
+            run: x11.sh
+            packages: xorg-server-xvfb xorg-xev xorg-xsetroot xdotool openbox picom pulseaudio
+          - name: X11 without a compositor
+            run: x11.sh
+            mode: plain
+            packages: xorg-server-xvfb xorg-xev xorg-xsetroot xdotool openbox pulseaudio
+          - name: Sway
+            run: sway.sh
+            packages: sway swaybg xorg-xwayland grim wev python
+          - name: Wayland without shortcuts for apps
+            run: sway.sh
+            mode: exclusive
+            packages: sway swaybg xorg-xwayland grim wev python
+          - name: KDE Plasma
+            run: kwin.sh
+            packages: kwin wev python mesa
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch
+
+      - name: Install the Arch package and the desktop
+        run: |
+          pacman -Syu --noconfirm --needed dbus imagemagick ttf-dejavu ${{ matrix.packages }}
+          pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
+          tinyhand --version
+
+      - name: Try it out
+        run: tests/linux/${{ matrix.run }} "$(command -v tinyhand)" "$PWD/screens" ${{ matrix.mode }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens ${{ matrix.name }}
+          path: screens

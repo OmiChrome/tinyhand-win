@@ -17,3 +17,6 @@ jobs:
 
       - name: Build
         run: dotnet build src/TinyHand -c Release
+
+  linux:
+    uses: ./.github/workflows/linux.yml

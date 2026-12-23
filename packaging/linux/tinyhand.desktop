@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=TinyHand
+GenericName=Presentation pointer
+Comment=A tiny hand for your PC
+Exec=tinyhand
+Icon=tinyhand
+Terminal=false
+Categories=Utility;
+Keywords=pointer;presentation;laser;draw;annotate;
+StartupWMClass=tinyhand
+Actions=toggle;settings;
+
+[Desktop Action toggle]
+Name=Turn the pointer on or off
+Exec=tinyhand toggle
+
+[Desktop Action settings]
+Name=Settings
+Exec=tinyhand settings

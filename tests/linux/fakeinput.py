@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A virtual mouse and keyboard for the Wayland tests (wlroots protocols, no dependencies).
+"""A virtual mouse and keyboard for the Wayland tests (wlroots' protocols or KWin's, no dependencies).
 
 Reads commands from standard input, one per line:
   move X Y | down [button] | up [button] | click [button] | wheel N | key NAME... (a chord) |
@@ -80,22 +80,27 @@ def collect(obj, op, body):
 receive(collect)
 
 
-def bind(interface):
+def bind(interface, version=1):
     i = new()
-    send(registry, 0, struct.pack("I", names[interface]) + text(interface) + struct.pack("II", 1, i))
+    send(registry, 0, struct.pack("I", names[interface]) + text(interface) + struct.pack("II", version, i))
     return i
 
 
-seat = bind("wl_seat")
-pointers, keyboards = bind("zwlr_virtual_pointer_manager_v1"), bind("zwp_virtual_keyboard_manager_v1")
-pointer = new()
-send(pointers, 0, struct.pack("II", seat, pointer))
-keyboard = new()
-send(keyboards, 0, struct.pack("II", seat, keyboard))
-with tempfile.TemporaryFile() as f:
-    f.write(KEYMAP)
-    f.flush()
-    send(keyboard, 0, struct.pack("II", 1, len(KEYMAP)), f.fileno())
+KWIN = "org_kde_kwin_fake_input" in names
+if KWIN:
+    fake = bind("org_kde_kwin_fake_input", 4)
+    send(fake, 0, text("TinyHand tests") + text("testing"))
+else:
+    seat = bind("wl_seat")
+    pointers, keyboards = bind("zwlr_virtual_pointer_manager_v1"), bind("zwp_virtual_keyboard_manager_v1")
+    pointer = new()
+    send(pointers, 0, struct.pack("II", seat, pointer))
+    keyboard = new()
+    send(keyboards, 0, struct.pack("II", seat, keyboard))
+    with tempfile.TemporaryFile() as f:
+        f.write(KEYMAP)
+        f.flush()
+        send(keyboard, 0, struct.pack("II", 1, len(KEYMAP)), f.fileno())
 sync = new()
 send(1, 0, struct.pack("I", sync))
 receive(lambda obj, op, body: obj == sync)
@@ -111,13 +116,35 @@ def frame():
     send(pointer, 4)
 
 
+def move(x, y):
+    if KWIN:
+        send(fake, 9, struct.pack("ii", x * 256, y * 256))
+    else:
+        send(pointer, 1, struct.pack("IIIII", now(), x, y, WIDTH, HEIGHT))
+        frame()
+
+
 def button(name, down):
-    send(pointer, 2, struct.pack("III", now(), BUTTONS[name], down))
-    frame()
+    if KWIN:
+        send(fake, 2, struct.pack("II", BUTTONS[name], down))
+    else:
+        send(pointer, 2, struct.pack("III", now(), BUTTONS[name], down))
+        frame()
+
+
+def wheel(steps):
+    if KWIN:
+        send(fake, 3, struct.pack("Ii", 0, steps * 15 * 256))
+    else:
+        send(pointer, 3, struct.pack("IIi", now(), 0, steps * 15 * 256))
+        frame()
 
 
 def key(name, down):
     global held
+    if KWIN:
+        send(fake, 10, struct.pack("II", KEYS[name], down))
+        return
     send(keyboard, 1, struct.pack("III", now(), KEYS[name], down))
     if name in MODS:
         held = held | MODS[name] if down else held & ~MODS[name]
@@ -127,8 +154,7 @@ def key(name, down):
 for line in sys.stdin:
     word, *rest = line.split() or [""]
     if word == "move":
-        send(pointer, 1, struct.pack("IIIII", now(), int(rest[0]), int(rest[1]), WIDTH, HEIGHT))
-        frame()
+        move(int(rest[0]), int(rest[1]))
     elif word in ("down", "up"):
         button(rest[0] if rest else "left", word == "down")
     elif word == "click":
@@ -136,8 +162,7 @@ for line in sys.stdin:
         time.sleep(0.03)
         button(rest[0] if rest else "left", 0)
     elif word == "wheel":
-        send(pointer, 3, struct.pack("IIi", now(), 0, int(rest[0]) * 15 * 256))
-        frame()
+        wheel(int(rest[0]))
     elif word in ("press", "release"):
         key(rest[0], word == "press")
     elif word == "key":
