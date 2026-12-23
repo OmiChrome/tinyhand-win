@@ -1,0 +1,25 @@
+# Built from the tar.gz that scripts/pack-linux.sh makes: put it next to this file, then
+#   TINYHAND_VERSION=1.2.3 makepkg
+# Maintainer: OmiChrome
+pkgname=tinyhand
+pkgver=${TINYHAND_VERSION:?}
+pkgrel=1
+pkgdesc="A tiny hand on a stick to point at things on your screen"
+arch=(x86_64)
+url="https://github.com/OmiChrome/tinyhand-win"
+license=(MIT)
+depends=(glibc gcc-libs zlib fontconfig libx11 libxext libxi libxrandr libxcursor libxfixes libice libsm libxkbcommon wayland hicolor-icon-theme)
+optdepends=('libpulse: tap sounds' 'xorg-xwayland: the pointer on GNOME Wayland')
+options=(!strip !debug)
+source=(TinyHand-linux-x86_64.tar.gz)
+sha256sums=(SKIP)
+
+package() {
+    cd tinyhand
+    install -d "$pkgdir"/usr/{bin,lib/tinyhand}
+    cp -r --no-preserve=ownership tinyhand ./*.so Assets "$pkgdir/usr/lib/tinyhand/"
+    ln -s ../lib/tinyhand/tinyhand "$pkgdir/usr/bin/tinyhand"
+    install -Dm644 tinyhand.desktop -t "$pkgdir/usr/share/applications/"
+    install -Dm644 tinyhand.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps/"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tinyhand/"
+}

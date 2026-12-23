@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TinyHand: a tiny hand pointer for Windows</title>
-<meta name="description" content="TinyHand puts a toy hand on a stick on your Windows screen. It points at things, taps when you click and draws when you drag. Great for screen recordings, demos and calls. Free, open source, 37 pointers.">
-<meta name="keywords" content="windows pointer, cursor highlighter, screen recording, presentation pointer, laser pointer, draw on screen, windows 10, windows 11, demo videos">
+<title>TinyHand: a tiny hand pointer for Windows and Linux</title>
+<meta name="description" content="TinyHand puts a toy hand on a stick on your Windows or Linux screen. It points at things, taps when you click and draws when you drag. Great for screen recordings, demos and calls. Free, open source, 37 pointers.">
+<meta name="keywords" content="windows pointer, cursor highlighter, screen recording, presentation pointer, laser pointer, draw on screen, windows 10, windows 11, linux, wayland, x11, demo videos">
 <meta name="theme-color" content="#170b12">
 <link rel="canonical" href="https://omichrome.github.io/tinyhand-win/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TinyHand">
 <meta property="og:url" content="https://omichrome.github.io/tinyhand-win/">
-<meta property="og:title" content="TinyHand: a tiny hand for Windows">
+<meta property="og:title" content="TinyHand: a tiny hand for Windows and Linux">
 <meta property="og:description" content="A toy hand on a stick that points at things on your screen. Click to tap, hold and drag to draw. Free and open source.">
 <meta property="og:image" content="https://omichrome.github.io/tinyhand-win/assets/og-dusk.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TinyHand: a tiny hand for Windows, with two hand pointers over dunes at dusk">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TinyHand: a tiny hand for Windows">
+<meta name="twitter:title" content="TinyHand: a tiny hand for Windows and Linux">
 <meta name="twitter:description" content="A toy hand on a stick that points at things on your screen. Click to tap, hold and drag to draw. Free and open source.">
 <meta name="twitter:image" content="https://omichrome.github.io/tinyhand-win/assets/og-dusk.jpg">
 <meta name="twitter:image:alt" content="TinyHand: a tiny hand for Windows, with two hand pointers over dunes at dusk">
@@ -30,12 +30,12 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "TinyHand",
-  "description": "A toy hand on a stick that points at things on your Windows screen. Click to tap, hold and drag to draw.",
+  "description": "A toy hand on a stick that points at things on your Windows or Linux screen. Click to tap, hold and drag to draw.",
   "url": "https://omichrome.github.io/tinyhand-win/",
   "image": "https://omichrome.github.io/tinyhand-win/assets/mark-512.png",
   "screenshot": "https://omichrome.github.io/tinyhand-win/assets/og-dusk.jpg",
   "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Windows 10 or later",
+  "operatingSystem": "Windows 10 or later, Linux",
   "softwareVersion": "1.0.2",
   "license": "https://opensource.org/licenses/MIT",
   "downloadUrl": "https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Setup.exe",
@@ -94,6 +94,7 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(36px, 5.6vw, 56px); line-heig
 .btn.ghost:hover { transform: translateY(-1px); }
 .btn.ghost svg { width: 13px; height: 13px; }
 .ver { margin: -2px 0 0; font: 400 11.5px var(--mono); color: var(--muted); }
+.ver a { color: var(--fg); text-underline-offset: 2px; }
 
 /* Dock: one floating bar fixed near the bottom of the screen, like the macOS Dock. */
 .dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: max-content; max-width: calc(100% - 12px); display: flex; align-items: flex-end; gap: 4px; padding: 6px 7px; border-radius: 20px; background: rgba(30, 12, 24, .58); border: .5px solid rgba(255, 240, 225, .16); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .08); animation: dock-in .6s cubic-bezier(.2, .9, .3, 1.1) both .15s; }
@@ -181,17 +182,17 @@ kbd { font: 500 12px var(--mono); color: var(--fg); padding: 3px 6px; border-rad
     <div class="nav gutter">
       <a class="brand" href="./" data-pass><img class="mark" src="assets/mark.svg" alt="">TinyHand</a>
       <div class="links">
-        <a href="https://github.com/OmiChrome/tinyhand-win" aria-label="TinyHand for Windows on GitHub" title="GitHub" data-pass target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>      </div>
+        <a href="https://github.com/OmiChrome/tinyhand-win" aria-label="TinyHand on GitHub" title="GitHub" data-pass target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>      </div>
     </div>
     <div class="intro">
       <p class="eyebrow">free and open source · 37 pointers</p>
-      <h1>A tiny hand for Windows.</h1>
+      <h1>A tiny hand for Windows and Linux.</h1>
       <p class="lede">It points at things on your screen. Click to tap. Hold and drag to draw.</p>
       <div class="ctas">
         <a class="btn main" href="https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Setup.exe" data-pass download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.6 10.4 4.6v7H3zM11.4 4.4 21 3v8.6h-9.6zM3 12.6h7.4v7L3 18.5zM11.4 12.6H21V21l-9.6-1.4z"/></svg>Download for Windows</a>
-        <a class="btn ghost" href="https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Portable.zip" data-pass download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>Portable zip</a>
+        <a class="btn ghost" href="https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage" data-pass download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>Download for Linux</a>
       </div>
-      <p class="ver">Version <span id="version">1.0.2</span> · Windows 10 or later · 64-bit</p>
+      <p class="ver">Version <span id="version">1.0.2</span> · Windows 10 or later, Linux on X11 or Wayland · 64-bit<br>Also as a <a href="https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Portable.zip" data-pass download>portable zip</a> and an <a href="https://github.com/OmiChrome/tinyhand-win/releases/latest/download/tinyhand-linux-x86_64.pkg.tar.zst" data-pass download>Arch package</a></p>
     </div>
     <span class="rest" data-target="point" aria-hidden="true"></span>
     <p class="hint" id="hint" aria-live="polite">Tap a hand, then draw with your finger</p>
@@ -205,7 +206,7 @@ kbd { font: 500 12px var(--mono); color: var(--fg); padding: 3px 6px; border-rad
       <div><h3>Draw</h3><p>Lines fade after 3 seconds.</p></div>
     </div>
     <p class="keys"><kbd>Ctrl+Alt+A</kbd> turns it on or off. <kbd>Esc</kbd> puts it away and gives you your cursor back. <kbd>Ctrl+Alt+X</kbd> clears the drawing. Hold <kbd>Alt</kbd> to click normally.</p>
-    <div class="foot"><span>Based on <a href="https://github.com/nilbuild/tinyhand" target="_blank" rel="noopener">TinyHand</a> by <a href="https://github.com/nilbuild" target="_blank" rel="noopener">nilbuild</a></span><a href="https://github.com/OmiChrome/tinyhand-win" target="_blank" rel="noopener">Source on GitHub</a><a href="https://github.com/OmiChrome/tinyhand-win/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><span>Windows 10 or later</span></div>
+    <div class="foot"><span>Based on <a href="https://github.com/nilbuild/tinyhand" target="_blank" rel="noopener">TinyHand</a> by <a href="https://github.com/nilbuild" target="_blank" rel="noopener">nilbuild</a></span><a href="https://github.com/OmiChrome/tinyhand-win" target="_blank" rel="noopener">Source on GitHub</a><a href="https://github.com/OmiChrome/tinyhand-win/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><span>Windows and Linux</span></div>
   </section>
 </main>
 

@@ -4,11 +4,11 @@ internal static class Paths
 {
     /// <summary>%APPDATA%\TinyHand — settings and custom hands (roams with the user).</summary>
     public static string RoamingData { get; } = Ensure(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TinyHand"));
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "TinyHand"));
 
     /// <summary>%LOCALAPPDATA%\TinyHand.Data — logs and machine-local state.</summary>
     public static string LocalData { get; } = Ensure(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TinyHand.Data"));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "TinyHand.Data"));
 
     public static string AppDir { get; } = AppContext.BaseDirectory;
 

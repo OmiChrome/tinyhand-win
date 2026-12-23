@@ -40,7 +40,7 @@ internal static class InteractKeyInfo
 }
 
 /// <summary>An sRGB colour packed as 0xRRGGBB.</summary>
-internal readonly record struct Rgb(uint Value)
+internal readonly partial record struct Rgb(uint Value)
 {
     public byte R => (byte)(Value >> 16);
     public byte G => (byte)(Value >> 8);
@@ -48,8 +48,6 @@ internal readonly record struct Rgb(uint Value)
 
     public static readonly Rgb Purple = new(0x8754F2);
     public static readonly Rgb Red = new(0xFF291F);
-
-    public System.Windows.Media.Color ToMedia(byte alpha = 255) => System.Windows.Media.Color.FromArgb(alpha, R, G, B);
 }
 
 internal enum InkChoice
@@ -165,9 +163,12 @@ internal static class Preferences
         set => Set("tapSound", value.ToString());
     }
 
+    /// <summary>Alt, unless the desktop keeps Alt+click for itself (some Linux window managers do).</summary>
+    public static InteractKey DefaultInteractKey { get; set; } = InteractKey.Alt;
+
     public static InteractKey InteractKey
     {
-        get => GetEnum("interactKey", InteractKey.Alt);
+        get => GetEnum("interactKey", DefaultInteractKey);
         set => Set("interactKey", value.ToString());
     }
 
@@ -282,7 +283,14 @@ internal static class Preferences
         Enum.TryParse<T>(Get(key, ""), ignoreCase: true, out var v) ? v : fallback;
 
     private static void Set<T>(string key, T value, bool notify = true) =>
-        SetNode(key, JsonValue.Create(value), notify);
+        SetNode(key, value switch
+        {
+            // Spelled out because the generic version needs reflection, which the Linux build doesn't have.
+            bool b => JsonValue.Create(b),
+            double d => JsonValue.Create(d),
+            string s => JsonValue.Create(s),
+            _ => throw new ArgumentException($"can't store {typeof(T)}"),
+        }, notify);
 
     private static void SetNode(string key, JsonNode? node, bool notify = true)
     {
