@@ -42,11 +42,7 @@ internal sealed class AppController : IDisposable
         tray.Clear += overlay.ClearInk;
         tray.Sound += () => overlay.SoundOn = !overlay.SoundOn;
         tray.Settings += () => OpenSettings(null);
-        tray.CheckForUpdates += () =>
-        {
-            overlay.Exit();
-            Updater.CheckNow(interactive: true);
-        };
+        tray.CheckForUpdates += CheckForUpdates;
         tray.Quit += Quit;
         UpdateTray();
 
@@ -66,7 +62,7 @@ internal sealed class AppController : IDisposable
             {
                 overlay.Activate();
             }
-            else if (command.StartsWith("settings"))
+            else if (command.StartsWith("settings") || command == "update")
             {
                 Command(command);
             }
@@ -105,6 +101,9 @@ internal sealed class AppController : IDisposable
                 UI.SettingsSection? page = words.Length > 1 && Enum.TryParse<UI.SettingsSection>(words[1], true, out var section) ? section : null;
                 Dispatcher.UIThread.Post(() => OpenSettings(page));
                 break;
+            case "update":
+                Dispatcher.UIThread.Post(CheckForUpdates);
+                break;
             case "status":
                 return $"{(overlay.IsActive ? "on" : "off")} overlay={overlay.Engine.BackendName} shortcuts={shortcuts.Name}";
             case "quit":
@@ -112,6 +111,19 @@ internal sealed class AppController : IDisposable
                 break;
         }
         return "";
+    }
+
+    private void CheckForUpdates()
+    {
+        overlay.Exit();
+        if (Updater.IsAvailable)
+        {
+            Updater.CheckNow(interactive: true);
+        }
+        else
+        {
+            OpenSettings(UI.SettingsSection.About);
+        }
     }
 
     private void UpdateTray() => tray.Update(overlay.IsActive, overlay.SoundOn);

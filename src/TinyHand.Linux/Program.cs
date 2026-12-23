@@ -16,13 +16,14 @@ internal static class Program
         tinyhand on | off         turn it on, or put it away
         tinyhand clear            clear the drawing
         tinyhand settings [page]  general, pointers, appearance, drawing, sound or about
+        tinyhand update           look for a new version
         tinyhand quit             close TinyHand
 
         --background              start without opening anything
         --version, --help
         """;
 
-    private static readonly string[] Commands = { "toggle", "on", "off", "clear", "settings", "interact-down", "interact-up", "quit", "status" };
+    private static readonly string[] Commands = { "toggle", "on", "off", "clear", "settings", "interact-down", "interact-up", "update", "quit", "status" };
 
     [STAThread]
     private static int Main(string[] args)
