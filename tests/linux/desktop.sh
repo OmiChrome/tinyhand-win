@@ -45,8 +45,8 @@ sleep 2
 if [ "$NAME" = hyprland ]; then
     HYPRLAND_INSTANCE_SIGNATURE=$(ls "$XDG_RUNTIME_DIR/hypr" | head -1)
     export HYPRLAND_INSTANCE_SIGNATURE
-    hyprctl version | head -3
-    hyprctl monitors
+    hyprctl version | head -1
+    hyprctl monitors | head -2
 fi
 mkfifo "$WORK/input"
 exec {INPUT}<>"$WORK/input"

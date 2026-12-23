@@ -17,7 +17,8 @@ internal sealed class HyprlandShortcuts : ShortcutSource
     private readonly List<Binding> bound = new();
     private readonly List<Binding> activeBound = new();
 
-    /// <param name="Flags">hyprlang letters: r = on release, n = also reaches the app, i = whatever else is held.</param>
+    /// <param name="Flags">hyprlang letters: r = on release, n = also reaches the app, i = whatever else is held,
+    /// t = still counts when something else was pressed meanwhile (a click would cancel the release otherwise).</param>
     private sealed record Binding(string Id, uint Modifiers, string Key, string Command, string Flags = "");
 
     public override string Name => lua ? "hyprland" : "hyprland (hyprlang)";
@@ -93,6 +94,7 @@ internal sealed class HyprlandShortcuts : ShortcutSource
             if (b.Flags.Contains('r')) flags.Add("release = true");
             if (b.Flags.Contains('n')) flags.Add("non_consuming = true");
             if (b.Flags.Contains('i')) flags.Add("ignore_mods = true");
+            if (b.Flags.Contains('t')) flags.Add("transparent = true");
             answer = Tools.Run("hyprctl", "eval",
                 $"tinyhand_binds = tinyhand_binds or {{}}; tinyhand_binds[{LuaText(b.Id)}] = "
                 + $"hl.bind({LuaText(keys)}, hl.dsp.exec_cmd({LuaText(Shell(b.Command))}), {{ {string.Join(", ", flags)} }})");
@@ -176,8 +178,8 @@ internal sealed class HyprlandShortcuts : ShortcutSource
             };
             foreach (var side in key == null ? Array.Empty<string>() : new[] { "_L", "_R" })
             {
-                Add(activeBound, new Binding($"down{side}", 0, key + side, "interact-down", "ni"));
-                Add(activeBound, new Binding($"up{side}", 0, key + side, "interact-up", "rni"));
+                Add(activeBound, new Binding($"down{side}", 0, key + side, "interact-down", "nit"));
+                Add(activeBound, new Binding($"up{side}", 0, key + side, "interact-up", "rnit"));
             }
         }
     }
