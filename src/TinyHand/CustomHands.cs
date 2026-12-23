@@ -8,6 +8,10 @@ internal sealed record CustomHand(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("ink")] uint Ink);
 
+/// <summary>Generated at build time: the Linux build is compiled ahead of time and has no reflection.</summary>
+[JsonSerializable(typeof(List<CustomHand>))]
+internal sealed partial class CustomHandJson : JsonSerializerContext;
+
 /// <summary>Hands the user made, stored in %APPDATA%\TinyHand\Hands as PNGs plus hands.json.</summary>
 internal static class CustomHands
 {
@@ -40,7 +44,7 @@ internal static class CustomHands
                 try
                 {
                     loaded = File.Exists(ListPath)
-                        ? JsonSerializer.Deserialize<List<CustomHand>>(File.ReadAllText(ListPath)) ?? new()
+                        ? JsonSerializer.Deserialize(File.ReadAllText(ListPath), CustomHandJson.Default.ListCustomHand) ?? new()
                         : new();
                 }
                 catch (Exception e)
@@ -104,7 +108,7 @@ internal static class CustomHands
     private static void Save(List<CustomHand> list)
     {
         System.IO.Directory.CreateDirectory(Directory);
-        File.WriteAllText(ListPath, JsonSerializer.Serialize(list));
+        File.WriteAllText(ListPath, JsonSerializer.Serialize(list, CustomHandJson.Default.ListCustomHand));
         lock (Gate)
         {
             loaded = list;
