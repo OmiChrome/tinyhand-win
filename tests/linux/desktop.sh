@@ -22,22 +22,19 @@ if [ "$NAME" = kwin ]; then
     start kwin "$WORK/kwin_wayland" --virtual --width 1280 --height 800 --no-lockscreen --socket wayland-test
 else
     KEYS=hyprland
-    export XDG_CURRENT_DESKTOP=Hyprland HYPRLAND_HEADLESS_ONLY=1
-    cat >"$WORK/hyprland.conf" <<'H'
-monitor = , 1280x800@60, 0x0, 1
-animations {
-    enabled = false
-}
-misc {
-    disable_hyprland_logo = true
-    disable_splash_rendering = true
-}
-ecosystem {
-    no_update_news = true
-    no_donation_nag = true
-}
+    export XDG_CURRENT_DESKTOP=Hyprland LIBSEAT_BACKEND=seatd SEATD_VTBOUND=0
+    cat >"$WORK/hyprland.lua" <<'H'
+hl.monitor({ output = "", mode = "1280x800@60", position = "0x0", scale = 1 })
+hl.config({
+    animations = { enabled = false },
+    misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
+    ecosystem = { no_update_news = true, no_donation_nag = true },
+    debug = { disable_logs = false, enable_stdout_logs = true },
+})
 H
-    start hyprland Hyprland --i-am-really-stupid --config "$WORK/hyprland.conf"
+    start seatd seatd
+    sleep 0.5
+    start hyprland Hyprland --i-am-really-stupid --config "$WORK/hyprland.lua"
 fi
 for _ in $(seq 150); do
     WAYLAND_DISPLAY=$(ls "$XDG_RUNTIME_DIR" | grep -m1 '^wayland-[a-z0-9]*$') && break
