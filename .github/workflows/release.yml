@@ -1,7 +1,8 @@
 name: Release
 
 # Automatic: when VERSION changes on main (or this workflow changes), build TinyHand and publish
-# release v<VERSION> with just the installer and the portable zip, unless it already exists.
+# release v<VERSION> with just the downloads for Windows and Linux, unless it already exists.
+# Nothing is published unless both build and the Linux tests pass.
 # The update feed the app reads goes to GitHub Pages (omichrome.github.io/tinyhand-win/updates).
 on:
   push:
@@ -20,10 +21,11 @@ jobs:
   build:
     runs-on: windows-latest
     permissions:
-      contents: write
+      contents: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
+      version: ${{ steps.version.outputs.version }}
       released: ${{ steps.version.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v4
@@ -60,14 +62,13 @@ jobs:
         shell: pwsh
         run: ./scripts/pack.ps1 -Version ${{ steps.version.outputs.version }}
 
-      - name: Publish release
+      - uses: actions/upload-artifact@v4
         if: steps.version.outputs.exists == 'false'
-        shell: pwsh
-        run: |
-          $v = '${{ steps.version.outputs.version }}'
-          (Get-Content .github/release-notes.md -Raw).Replace('{{VERSION}}', $v) | Set-Content notes.md
-          gh release create "v$v" Releases/TinyHand-win-Setup.exe Releases/TinyHand-win-Portable.zip `
-            --repo ${{ github.repository }} --target ${{ github.sha }} --title "TinyHand $v" --notes-file notes.md --latest
+        with:
+          name: windows
+          path: |
+            Releases/TinyHand-win-Setup.exe
+            Releases/TinyHand-win-Portable.zip
 
       - name: Collect update feed
         if: steps.version.outputs.exists == 'false'
@@ -84,13 +85,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.version.outputs.exists == 'false'
         with:
-          name: feed
+          name: feed-windows
           path: feed
 
-  # Pages = the website (site/) + the new update feed under /updates.
-  pages:
+  linux:
     needs: build
     if: needs.build.outputs.released == 'true'
+    uses: ./.github/workflows/linux.yml
+    with:
+      delta: true
+
+  publish:
+    needs: [build, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{windows,linux,arch}'
+          path: downloads
+          merge-multiple: true
+
+      - name: Publish release
+        run: |
+          v='${{ needs.build.outputs.version }}'
+          sed "s/{{VERSION}}/$v/g" .github/release-notes.md > notes.md
+          gh release create "v$v" downloads/* --repo ${{ github.repository }} --target ${{ github.sha }} \
+            --title "TinyHand $v" --notes-file notes.md --latest
+
+  # Pages = the website (site/) + the new update feeds under /updates.
+  pages:
+    needs: publish
     runs-on: ubuntu-latest
     concurrency:
       group: pages
@@ -106,13 +136,14 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: feed
+          pattern: feed-*
           path: _site/updates
+          merge-multiple: true
 
       - name: Keep older delta updates (so copies a few versions behind can step through them)
         run: |
           feed=https://omichrome.github.io/tinyhand-win/updates
-          for f in $(jq -r '.Assets[] | select(.Type == "Delta") | .FileName' _site/updates/releases.win.json); do
+          for f in $(jq -r '.Assets[] | select(.Type == "Delta") | .FileName' _site/updates/releases.*.json); do
             [ -f "_site/updates/$f" ] || curl -fsSL "$feed/$f" -o "_site/updates/$f" || echo "missing $f"
           done
           ls -la _site/updates

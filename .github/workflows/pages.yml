@@ -33,15 +33,19 @@ jobs:
           mkdir -p _site/updates
           cp -r site/. _site/
           feed=https://omichrome.github.io/tinyhand-win/updates
-          if curl -fsSL "$feed/releases.win.json" -o _site/updates/releases.win.json; then
-            curl -fsSL "$feed/RELEASES" -o _site/updates/RELEASES
+          for channel in win linux; do
+            list=_site/updates/releases.$channel.json
+            if ! curl -fsSL "$feed/releases.$channel.json" -o "$list"; then
+              rm -f "$list"
+              echo "No live $channel update feed yet."
+              continue
+            fi
             # Only the newest full package is hosted (older ones are listed but not needed).
-            for f in $(jq -r '.Assets[].FileName' _site/updates/releases.win.json); do
+            for f in $(jq -r '.Assets[].FileName' "$list"); do
               curl -fsSL "$feed/$f" -o "_site/updates/$f" || { rm -f "_site/updates/$f"; echo "not hosted: $f"; }
             done
-          else
-            echo "No live update feed yet; publishing the website only."
-          fi
+          done
+          curl -fsSL "$feed/RELEASES" -o _site/updates/RELEASES || rm -f _site/updates/RELEASES
           ls -la _site _site/updates
 
       - uses: actions/upload-pages-artifact@v3
