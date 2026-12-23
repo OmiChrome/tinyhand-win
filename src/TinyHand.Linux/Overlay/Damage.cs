@@ -102,13 +102,9 @@ internal sealed class Damage
 
     private void Extend(int band, float left, float right)
     {
-        int l = Math.Max(0, (int)Math.Floor(left));
-        int r = Math.Min(width, (int)Math.Ceiling(right));
-        if (r > l)
-        {
-            lo[band] = Math.Min(lo[band], l);
-            hi[band] = Math.Max(hi[band], r);
-        }
+        // An edge past the side of the screen still counts, as the side: the shape reaches that far.
+        lo[band] = Math.Min(lo[band], Math.Clamp((int)Math.Floor(left), 0, width));
+        hi[band] = Math.Max(hi[band], Math.Clamp((int)Math.Ceiling(right), 0, width));
     }
 
     public IEnumerable<SKRectI> Rects()

@@ -9,10 +9,11 @@ got_more_than() { [ "$(count "$1" "$2")" -gt "$3" ]; }
 heard_something() { [ "$(tr -d '\0' <"$WORK/sound.raw" | wc -c)" -gt 2000 ]; }
 
 exec {fd}<> <(:)
-start xvfb Xvfb -displayfd $fd -screen 0 1280x800x24 -nolisten tcp
+start xvfb Xvfb -displayfd $fd -screen 0 1280x800x24 -nolisten tcp -noreset
 read -r -t 10 number <&$fd
 export DISPLAY=:$number
 start openbox openbox
+for _ in $(seq 50); do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q '#' && break; sleep 0.1; done
 if [ "${3:-}" != plain ]; then
     start picom picom --backend xrender --config /dev/null
 fi
@@ -64,6 +65,11 @@ shot drawing
 xdotool key ctrl+alt+x
 check "Ctrl+Alt+X clears it" lacks_colour 200x20+650+190 12 "#8754f2"
 
+# What was repainted bit by bit has to look the same as the whole picture drawn anew.
+for x in $(seq 700 20 1240) 1180; do xdotool mousemove "$x" 420; sleep 0.02; done
+sleep 1.5; shot moved
+"$TINYHAND" off; sleep 0.2; "$TINYHAND" on; sleep 1.5
+check "no traces are left when the hand moves" looks_like moved 400x800+880+0
 xdotool mousemove 640 790; sleep 0.6; shot toolbar
 xdotool mousemove 495 757; sleep 0.3; xdotool click 1
 check "the toolbar picks another hand" saved pointerStyle glove

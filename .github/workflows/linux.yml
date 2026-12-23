@@ -1,7 +1,8 @@
 name: Linux
 
 # Builds TinyHand for Linux, makes the Arch package from it, and tries that package out on virtual
-# screens: X11 with and without a compositor, and Wayland under Sway and KDE's KWin.
+# screens: X11 with and without a compositor, and Wayland under Sway, KDE's KWin
+# and Hyprland.
 # build.yml runs it for every change, release.yml before publishing.
 on:
   workflow_call:
@@ -96,11 +97,11 @@ jobs:
         include:
           - name: X11
             run: x11.sh
-            packages: xorg-server-xvfb xorg-xev xorg-xsetroot xdotool openbox picom pulseaudio
+            packages: xorg-server-xvfb xorg-xev xorg-xprop xorg-xsetroot xdotool openbox picom pulseaudio
           - name: X11 without a compositor
             run: x11.sh
             mode: plain
-            packages: xorg-server-xvfb xorg-xev xorg-xsetroot xdotool openbox pulseaudio
+            packages: xorg-server-xvfb xorg-xev xorg-xprop xorg-xsetroot xdotool openbox pulseaudio
           - name: Sway
             run: sway.sh
             packages: sway swaybg xorg-xwayland grim wev python
@@ -109,7 +110,8 @@ jobs:
             mode: exclusive
             packages: sway swaybg xorg-xwayland grim wev python
           - name: KDE Plasma
-            run: kwin.sh
+            run: desktop.sh
+            mode: kwin
             packages: kwin wev python mesa
     name: ${{ matrix.name }}
     steps:
@@ -121,7 +123,7 @@ jobs:
 
       - name: Install the Arch package and the desktop
         run: |
-          pacman -Syu --noconfirm --needed dbus imagemagick ttf-dejavu ${{ matrix.packages }}
+          pacman -Syu --noconfirm --needed dbus imagemagick jq ttf-dejavu ${{ matrix.packages }}
           pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
           tinyhand --version
 
@@ -132,4 +134,37 @@ jobs:
         if: always()
         with:
           name: screens ${{ matrix.name }}
+          path: screens
+
+  hyprland:
+    needs: arch
+    runs-on: ubuntu-latest
+    name: Hyprland
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch
+
+      # Hyprland only draws through a graphics device, even without a screen.
+      - name: Add a virtual graphics device
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"
+          sudo modprobe vgem || true
+          sudo modprobe vkms || true
+          ls -l /dev/dri
+
+      - name: Try it out
+        run: |
+          docker run --rm --privileged -v /dev/dri:/dev/dri -v "$PWD:/work" -w /work archlinux:latest bash -ec '
+            pacman -Syu --noconfirm --needed dbus imagemagick jq hyprland grim wev python mesa >/dev/null
+            pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
+            tests/linux/desktop.sh /usr/bin/tinyhand /work/screens hyprland'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens Hyprland
           path: screens

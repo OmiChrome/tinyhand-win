@@ -285,6 +285,11 @@ internal sealed unsafe class X11Backend : Backend
             GrabButtons();
             SelectRaw(true);
         }
+        if (!translucent)
+        {
+            // Nothing to see until the first frame is drawn, or the whole screen would flash black.
+            X11.XShapeCombineRectangles(display, window, X11.ShapeBounding, 0, 0, null, 0, 0, 0);
+        }
         X11.XMapRaised(display, window);
         if (managed)
         {

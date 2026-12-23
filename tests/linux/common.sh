@@ -83,6 +83,11 @@ has_colour() {
         [ "$(convert "$WORK/screen.png" -crop "$1" +repage -alpha off -fuzz "$2%" -fill black +opaque "$3" -fill white -opaque "$3" -format '%[fx:maxima>0.5]' info:)" = 1 ]
 }
 lacks_colour() { ! has_colour "$@"; }
+# looks_like <earlier shot> <WxH+X+Y>: blurred, because the stick may rest half a pixel to the side
+looks_like() {
+    screen "$WORK/screen.png" &&
+        [ "$(convert "$OUT/$1.png" "$WORK/screen.png" -alpha off -crop "$2" +repage -blur 0x3 -metric AE -fuzz 8% -compare -format '%[distortion]' info:)" = 0 ]
+}
 shot() { screen "$OUT/$1.png"; }
 
 settings_pages() { # open every settings page and look for errors

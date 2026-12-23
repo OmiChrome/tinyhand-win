@@ -299,11 +299,32 @@ internal sealed unsafe class WaylandBackend : Backend
                 wl.Send(fractional, 1, o.FractionalScale, o.Surface);
             }
         }
-        if (!KeyboardHandledElsewhere)
-        {
-            wl.Send(o.Layer, 4, 1);          // the keyboard comes here while the pointer is on
-        }
+        SetKeyboard(o);
         wl.Send(o.Surface, 6);
+    }
+
+    /// <summary>While the pointer is on the keyboard comes here, if Esc can't be seen any other way.</summary>
+    private void SetKeyboard(Output o) => wl.Send(o.Layer, 4, KeyboardHandledElsewhere ? 0 : 1);
+
+    private bool keyboardElsewhere;
+
+    /// <summary>The desktop's shortcuts can become ready after the overlay is already up.</summary>
+    public override bool KeyboardHandledElsewhere
+    {
+        get => keyboardElsewhere;
+        set
+        {
+            if (value == keyboardElsewhere)
+            {
+                return;
+            }
+            keyboardElsewhere = value;
+            foreach (var o in outputs.Where(o => o.Layer != 0))
+            {
+                SetKeyboard(o);
+                wl.Send(o.Surface, 6);
+            }
+        }
     }
 
     private void TakeNoInput(uint surface)

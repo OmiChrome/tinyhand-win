@@ -59,7 +59,7 @@ internal abstract class Backend : IDisposable
     public virtual uint Keysym(uint code) => 0;
 
     /// <summary>Esc and the interact key already arrive another way, so don't take the keyboard for them.</summary>
-    public bool KeyboardHandledElsewhere { get; set; }
+    public virtual bool KeyboardHandledElsewhere { get; set; }
 
     public abstract void Dispose();
 }

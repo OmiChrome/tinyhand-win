@@ -88,6 +88,12 @@ shot drawing
 input "key ctrl alt x"
 check "Ctrl+Alt+X clears it" lacks_colour 200x20+650+190 12 "#8754f2"
 
+# What was repainted bit by bit has to look the same as the whole picture drawn anew.
+for x in $(seq 700 20 1240) 1180; do input "move $x 420" "sleep 0.02"; done
+sleep 2; shot moved
+"$TINYHAND" off; sleep 0.2; "$TINYHAND" on; sleep 0.3
+input "move 1181 420" "move 1180 420"; sleep 1.5
+check "no traces are left when the hand moves" looks_like moved 400x800+880+0
 input "move 640 760" "sleep 0.8"
 shot toolbar
 input "move 495 727" "sleep 0.3" "click"
