@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>tinyhand</AssemblyName>
+    <RootNamespace>TinyHand</RootNamespace>
+    <Product>TinyHand</Product>
+    <Authors>OmiChrome</Authors>
+    <Company>OmiChrome</Company>
+    <Copyright>© 2026 OmiChrome. MIT License.</Copyright>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\VERSION').Trim())</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Compiled ahead of time: compositor shortcuts run "tinyhand toggle", which has to be instant,
+         and the download then needs no .NET runtime. -->
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <!-- Shared with the Windows app. -->
+  <ItemGroup>
+    <Compile Include="..\TinyHand\CustomHands.cs" Link="Shared\CustomHands.cs" />
+    <Compile Include="..\TinyHand\HandAsset.cs" Link="Shared\HandAsset.cs" />
+    <Compile Include="..\TinyHand\HandMaker.cs" Link="Shared\HandMaker.cs" />
+    <Compile Include="..\TinyHand\Log.cs" Link="Shared\Log.cs" />
+    <Compile Include="..\TinyHand\Paths.cs" Link="Shared\Paths.cs" />
+    <Compile Include="..\TinyHand\PointerStyle.cs" Link="Shared\PointerStyle.cs" />
+    <Compile Include="..\TinyHand\Preferences.cs" Link="Shared\Preferences.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\assets\hand_*.png" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\sounds\tap_*.wav" Link="Assets\sounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\tray_*.png" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\AppIcon.png" Link="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

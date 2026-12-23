@@ -5,18 +5,19 @@
 # TinyHand
 
 [![Latest release](https://img.shields.io/github/v/release/OmiChrome/tinyhand-win?display_name=tag&sort=semver&cacheSeconds=3600)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
+[![Platform: Windows and Linux](https://img.shields.io/badge/platform-Windows_|_Linux-lightgrey)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 A tiny hand on a stick to point at things on your screen.<br />
-Windows port of [nilbuild/tinyhand](https://github.com/nilbuild/tinyhand).
+Windows and Linux port of [nilbuild/tinyhand](https://github.com/nilbuild/tinyhand).
 
-<img src="./.github/banner.jpg" alt="TinyHand: a tiny hand for Windows" />
+<img src="./.github/banner.jpg" alt="TinyHand: a tiny hand for your screen" />
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Setup.exe)
+[![Download for Linux](https://img.shields.io/badge/Download_for_Linux-8754f2?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage)
 [![Visit website](https://img.shields.io/badge/Visit_website-ffffff?style=for-the-badge&logo=googlechrome&logoColor=black)](https://omichrome.github.io/tinyhand-win/)
 
-Works on Windows 10 and 11 (64-bit).
+Works on Windows 10 and 11, and on Linux with X11 or Wayland (64-bit).
 
 ## How to use
 
@@ -33,12 +34,42 @@ Works on Windows 10 and 11 (64-bit).
 When it's on, a small toolbar at the bottom of the screen lets you<br />
 switch between 36 hands and a laser dot, change the ink colour, mute the sound, or close it.
 
+## Linux
+
+</div>
+
+**Arch Linux:** download [the package](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/tinyhand-linux-x86_64.pkg.tar.zst) and install it:
+
+```bash
+curl -LO https://github.com/OmiChrome/tinyhand-win/releases/latest/download/tinyhand-linux-x86_64.pkg.tar.zst
+sudo pacman -U tinyhand-linux-x86_64.pkg.tar.zst
+```
+
+**Anything else** (glibc 2.35 or newer): the [AppImage](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage) updates itself. Make it executable and run it; if it asks for FUSE, install `fuse2`. There is also a plain [tar.gz](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.tar.gz).
+
+It works the same as on Windows, except where the desktop decides otherwise:
+
+| Desktop | Ctrl+Alt+A and the other shortcuts |
+|---|---|
+| X11 | Work by themselves |
+| KDE Plasma, Sway, Hyprland | Work by themselves |
+| Other Wayland desktops with layer-shell (niri, labwc, Wayfire...) | Make a key run `tinyhand toggle` in the desktop's own settings. While the pointer is on, typing goes to TinyHand |
+| GNOME on Wayland | Experimental, through Xwayland. The X11 session works best |
+
+- On Wayland, scrolling reaches the app only while you hold **Alt**, and a menu stays usable only as long as you hold it.
+- Where the window manager moves windows with Alt+click (Xfce, Openbox...), hold **Ctrl** to click for real. You can pick the key in Settings.
+- Opening at sign-in is off until you turn it on in Settings.
+- Commands for scripts and key bindings: `tinyhand toggle`, `on`, `off`, `clear`, `settings`, `status`, `quit`.
+
+<div align="center">
+
 ## Build it yourself
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), then run:
 
 `git clone --recurse-submodules https://github.com/OmiChrome/tinyhand-win`<br />
-`dotnet run --project tinyhand-win/src/TinyHand`
+`dotnet run --project tinyhand-win/src/TinyHand` (Windows)<br />
+`dotnet run --project tinyhand-win/src/TinyHand.Linux` (Linux)
 
 The original app lives in the `tinyhand` folder.<br />
 Run `scripts/sync-upstream.ps1` to pull its latest changes.<br />
@@ -47,7 +78,8 @@ Change `VERSION` on `main` to publish a new release.
 ## Credits
 
 Based on [TinyHand](https://github.com/nilbuild/tinyhand) by [nilbuild](https://github.com/nilbuild).<br />
-The hand images and sounds come from the original project.
+The hand images and sounds come from the original project.<br />
+The icons in the Linux app are from [Lucide](https://lucide.dev) (ISC License).
 
 ## License
 
