@@ -150,10 +150,13 @@ jobs:
       # Hyprland only draws through a graphics device, even without a screen.
       - name: Add a virtual graphics device
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"
+          if ! modinfo vgem >/dev/null 2>&1; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" || true
+          fi
           sudo modprobe vgem || true
           sudo modprobe vkms || true
+          find "/lib/modules/$(uname -r)" -name 'v[gk]*m*.ko*'
           ls -l /dev/dri
 
       - name: Try it out
