@@ -147,22 +147,19 @@ jobs:
         with:
           name: arch
 
-      # Hyprland only draws through a graphics device, even without a screen.
-      - name: Add a virtual graphics device
+      # Hyprland wants a real display device and graphics memory; the kernel has virtual ones of both.
+      - name: Add a virtual display
         run: |
-          if ! modinfo vgem >/dev/null 2>&1; then
-            sudo apt-get update -q
-            sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" || true
-          fi
-          sudo modprobe vgem || true
-          sudo modprobe vkms || true
-          find "/lib/modules/$(uname -r)" -name 'v[gk]*m*.ko*'
-          ls -l /dev/dri
+          sudo modprobe -a vgem vkms
+          card=$(basename /sys/devices/*/vkms/drm/card*)
+          ls -l /dev/dri "/dev/dri/$card"
+          echo "AQ_DRM_DEVICES=/dev/dri/$card" >> "$GITHUB_ENV"
 
       - name: Try it out
         run: |
-          docker run --rm --privileged -v /dev/dri:/dev/dri -v "$PWD:/work" -w /work archlinux:latest bash -ec '
-            pacman -Syu --noconfirm --needed dbus imagemagick jq hyprland grim wev python mesa >/dev/null
+          docker run --rm --privileged -v /dev:/dev -v /run/udev:/run/udev:ro -v "$PWD:/work" -w /work \
+            -e AQ_DRM_DEVICES archlinux:latest bash -ec '
+            pacman -Syu --noconfirm --needed dbus imagemagick jq hyprland seatd grim wev python mesa
             pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
             tests/linux/desktop.sh /usr/bin/tinyhand /work/screens hyprland'
 
