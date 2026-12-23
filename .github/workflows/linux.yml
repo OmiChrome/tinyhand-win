@@ -1,7 +1,7 @@
 name: Linux
 
 # Builds TinyHand for Linux, makes the Arch package from it, and tries that package out on virtual
-# screens: X11 with and without a compositor, and Wayland under Sway, KDE's KWin
+# screens: updating itself, X11 with and without a compositor, and Wayland under Sway, KDE's KWin
 # and Hyprland.
 # build.yml runs it for every change, release.yml before publishing.
 on:
@@ -85,6 +85,29 @@ jobs:
           name: arch
           path: packaging/arch/tinyhand-linux-x86_64.pkg.tar.zst
 
+      # What the installed package and the tar.gz look at to update themselves (PackageUpdate.cs).
+      - name: Describe the packages for the update feed
+        run: |
+          set -eu
+          pacman -S --noconfirm --needed jq
+          v=$(cat VERSION)
+          mkdir feed
+          cd packaging/arch
+          entry() {
+            jq -n --arg kind "$1" --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$v/$2" \
+              --arg sha "$(sha256sum "$2" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$2")" \
+              '{($kind): {url: $url, sha256: $sha, size: $size}}'
+          }
+          { jq -n --arg v "$v" '{version: $v}'
+            entry pacman tinyhand-linux-x86_64.pkg.tar.zst
+            entry tar.gz TinyHand-linux-x86_64.tar.gz
+          } | jq -s add | tee ../../feed/packages.linux.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feed-packages
+          path: feed
+
   test:
     needs: arch
     runs-on: ubuntu-latest
@@ -113,6 +136,8 @@ jobs:
             run: desktop.sh
             mode: kwin
             packages: kwin wev python mesa
+          - name: Updates
+            packages: xorg-server-xvfb xorg-xprop xdotool openbox python
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -127,7 +152,19 @@ jobs:
           pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
           tinyhand --version
 
+      - uses: actions/download-artifact@v4
+        if: matrix.name == 'Updates'
+        with:
+          name: linux
+
+      - name: Update the tar.gz, then the Arch package
+        if: matrix.name == 'Updates'
+        run: |
+          tests/linux/update.sh /usr/bin/tinyhand screens tar TinyHand-linux-x86_64.tar.gz
+          tests/linux/update.sh /usr/bin/tinyhand screens pacman tinyhand-linux-x86_64.pkg.tar.zst
+
       - name: Try it out
+        if: matrix.run
         run: tests/linux/${{ matrix.run }} "$(command -v tinyhand)" "$PWD/screens" ${{ matrix.mode }}
 
       - uses: actions/upload-artifact@v4

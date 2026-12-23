@@ -4,7 +4,7 @@ using Velopack.Sources;
 
 namespace TinyHand;
 
-/// <summary>Self-updates for the AppImage, with Velopack like on Windows. Packages update through pacman instead.</summary>
+/// <summary>Self-updates: the AppImage with Velopack like on Windows, the Arch package and the tar.gz with <see cref="PackageUpdate"/>.</summary>
 internal static class Updater
 {
     public const string RepoUrl = "https://github.com/OmiChrome/tinyhand-win";
@@ -24,6 +24,8 @@ internal static class Updater
     private static UpdateManager? manager;
     private static DispatcherTimer? timer;
     private static UpdateInfo? ready;
+    private static PackageUpdate? readyPackage;
+    private static bool installing;
     private static string? downloading;
     private static int percent;
     private static bool busy;
@@ -65,10 +67,8 @@ internal static class Updater
         }
     }
 
-    /// <summary>True when running from the AppImage (not from a package or a dev build folder).</summary>
-    public static bool IsInstalled => Manager?.IsInstalled == true;
-
-    public static bool IsAvailable => IsInstalled;
+    /// <summary>True for every download; false for a dev build, or a tar.gz unpacked where only root can write.</summary>
+    public static bool IsAvailable => Manager?.IsInstalled == true || PackageUpdate.Kind != null;
 
     public static void Start()
     {
@@ -117,15 +117,13 @@ internal static class Updater
     /// </summary>
     public static async void CheckNow(bool interactive)
     {
-        var mgr = Manager;
-        if (mgr == null || !mgr.IsInstalled)
+        if (!IsAvailable || installing)
         {
             return;
         }
-        if (ready != null)
+        if (ready != null || readyPackage != null)
         {
-            Window.ShowReady(ready.TargetFullRelease.Version.ToString());
-            Window.ShowOnTop();
+            ShowReady();
             return;
         }
         if (busy)
@@ -153,8 +151,9 @@ internal static class Updater
         }
         try
         {
-            var info = await mgr.CheckForUpdatesAsync();
-            if (info == null)
+            var package = PackageUpdate.Kind != null ? await PackageUpdate.Find(FeedUrl) : null;
+            var info = PackageUpdate.Kind == null ? await Manager!.CheckForUpdatesAsync() : null;
+            if (info == null && package == null)
             {
                 Log.Write("update check: up to date");
                 if (interactive)
@@ -164,9 +163,8 @@ internal static class Updater
                 }
                 return;
             }
-            var version = info.TargetFullRelease.Version.ToString();
-            bool delta = info.DeltasToTarget is { Length: > 0 };
-            Log.Write($"update {version} found; downloading {(delta ? $"{info.DeltasToTarget.Length} delta(s)" : "full package")}");
+            var version = package?.Version ?? info!.TargetFullRelease.Version.ToString();
+            Log.Write($"update {version} found; downloading {(info?.DeltasToTarget is { Length: > 0 } deltas ? $"{deltas.Length} delta(s)" : "full package")}");
             downloading = version;
             percent = 0;
             if (interactive)
@@ -174,19 +172,20 @@ internal static class Updater
                 Window.ShowDownloading(version, 0);
             }
             var dispatcher = Dispatcher.UIThread;
-            await mgr.DownloadUpdatesAsync(info, p => dispatcher.Post(() =>
+            void Progress(int p) => dispatcher.Post(() =>
             {
                 percent = p;
-                if (Window.IsVisible)
+                if (downloading != null && Window.IsVisible)
                 {
                     Window.ShowDownloading(version, p);
                 }
-            }));
+            });
+            await (package?.Download(Progress) ?? Manager!.DownloadUpdatesAsync(info!, Progress));
             Log.Write($"update {version} downloaded");
             ready = info;
+            readyPackage = package;
             downloading = null;
-            Window.ShowReady(version);
-            Window.ShowOnTop();
+            ShowReady();
         }
         catch (Exception e)
         {
@@ -204,8 +203,19 @@ internal static class Updater
         }
     }
 
-    private static void Restart()
+    private static void ShowReady()
     {
+        Window.ShowReady(readyPackage?.Version ?? ready!.TargetFullRelease.Version.ToString(), asksPassword: PackageUpdate.Kind == PackageUpdate.Pacman);
+        Window.ShowOnTop();
+    }
+
+    private static async void Restart()
+    {
+        if (readyPackage is { } package)
+        {
+            await InstallPackage(package);
+            return;
+        }
         if (ready == null || Manager == null)
         {
             return;
@@ -214,9 +224,59 @@ internal static class Updater
         Manager.ApplyUpdatesAndRestart(ready);
     }
 
+    private static async Task InstallPackage(PackageUpdate package)
+    {
+        if (installing)
+        {
+            return;
+        }
+        installing = true;
+        Window.ShowInstalling(package.Version);
+        try
+        {
+            var outcome = await package.Install();
+            if (outcome == PackageUpdate.Outcome.Installed)
+            {
+                readyPackage = null;
+                PackageUpdate.StartAfterExit();
+                App.Quit();
+            }
+            else if (outcome == PackageUpdate.Outcome.Cancelled)
+            {
+                ShowReady();
+            }
+            else
+            {
+                Window.ShowMessage($"TinyHand {package.Version} is downloaded", "This desktop couldn't install it. Run this in a terminal, then restart TinyHand:", package.Command);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write($"install failed: {e}");
+            readyPackage = null;
+            Window.ShowMessage("Couldn't update", "TinyHand couldn't install the update. Your current version still works; check for updates to try again.");
+        }
+        finally
+        {
+            installing = false;
+        }
+    }
+
     /// <summary>When quitting with a downloaded update that wasn't applied, install it quietly.</summary>
     public static void ApplyOnExit()
     {
+        // pacman would ask for the password while the session may be ending, so that one waits for a click.
+        if (readyPackage != null && !installing && PackageUpdate.Kind == PackageUpdate.Tar)
+        {
+            try
+            {
+                Task.Run(readyPackage.Install).Wait();
+            }
+            catch (Exception e)
+            {
+                Log.Write($"install on exit failed: {e.InnerException?.Message}");
+            }
+        }
         if (ready == null || Manager == null)
         {
             return;
