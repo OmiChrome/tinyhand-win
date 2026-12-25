@@ -45,8 +45,10 @@ jobs:
               curl -fsSL "$feed/$f" -o "_site/updates/$f" || { rm -f "_site/updates/$f"; echo "not hosted: $f"; }
             done
           done
-          # The Arch package and the tar.gz: only described here, the files are in the GitHub release.
-          curl -fsSL "$feed/packages.linux.json" -o _site/updates/packages.linux.json || rm -f _site/updates/packages.linux.json
+          # The Mac app, the Arch package and the tar.gz: only described here, the files are in the GitHub release.
+          for f in packages.linux.json packages.macos.json; do
+            curl -fsSL "$feed/$f" -o "_site/updates/$f" || rm -f "_site/updates/$f"
+          done
           curl -fsSL "$feed/RELEASES" -o _site/updates/RELEASES || rm -f _site/updates/RELEASES
           ls -la _site _site/updates
 

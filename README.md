@@ -5,19 +5,20 @@
 # TinyHand
 
 [![Latest release](https://img.shields.io/github/v/release/OmiChrome/tinyhand-win?display_name=tag&sort=semver&cacheSeconds=3600)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
-[![Platform: Windows and Linux](https://img.shields.io/badge/platform-Windows_|_Linux-lightgrey)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
+[![Platform: Windows, Linux and macOS](https://img.shields.io/badge/platform-Windows_|_Linux_|_macOS-lightgrey)](https://github.com/OmiChrome/tinyhand-win/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 A tiny hand on a stick to point at things on your screen.<br />
-Windows and Linux port of [nilbuild/tinyhand](https://github.com/nilbuild/tinyhand).
+Windows and Linux port, and a lighter Mac build, of [nilbuild/tinyhand](https://github.com/nilbuild/tinyhand).
 
 <img src="./.github/banner.jpg" alt="TinyHand: a tiny hand for your screen" />
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-win-Setup.exe)
 [![Download for Linux](https://img.shields.io/badge/Download_for_Linux-8754f2?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage)
+[![Download for Mac](https://img.shields.io/badge/Download_for_Mac-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-mac.dmg)
 [![Visit website](https://img.shields.io/badge/Visit_website-ffffff?style=for-the-badge&logo=googlechrome&logoColor=black)](https://omichrome.github.io/tinyhand-win/)
 
-Works on Windows 10 and 11, and on Linux with X11 or Wayland (64-bit).
+Works on Windows 10 and 11, on Linux with X11 or Wayland (64-bit), and on macOS 13 or later (Apple silicon and Intel).
 
 ## How to use
 
@@ -64,13 +65,27 @@ It works the same as on Windows, except where the desktop decides otherwise:
 
 <div align="center">
 
+## Mac
+
+</div>
+
+Open [TinyHand-mac.dmg](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-mac.dmg) and drag TinyHand to Applications. The keys are **⌃⌥A**, **⌃⌥X** and **⌥** instead of Ctrl+Alt+A, Ctrl+Alt+X and Alt.
+
+- There is no Apple developer account behind this build, so macOS blocks the first start: open **System Settings › Privacy & Security**, scroll down and choose **Open Anyway**.
+- TinyHand then asks for **Accessibility**, which it needs to turn clicks into taps. macOS ties that to one exact version, so it asks again after each update.
+- It updates itself like the others.
+- It is a separate app from the [original](https://tinyhand.app), which is signed by its author. Don't keep both in Applications: they have the same name.
+
+<div align="center">
+
 ## Build it yourself
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), then run:
 
 `git clone --recurse-submodules https://github.com/OmiChrome/tinyhand-win`<br />
 `dotnet run --project tinyhand-win/src/TinyHand` (Windows)<br />
-`dotnet run --project tinyhand-win/src/TinyHand.Linux` (Linux)
+`dotnet run --project tinyhand-win/src/TinyHand.Linux` (Linux)<br />
+`tinyhand-win/scripts/pack-mac.sh` (Mac, with Xcode)
 
 The original app lives in the `tinyhand` folder.<br />
 Run `scripts/sync-upstream.ps1` to pull its latest changes.<br />

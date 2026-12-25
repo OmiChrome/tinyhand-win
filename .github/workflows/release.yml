@@ -1,8 +1,8 @@
 name: Release
 
 # Automatic: when VERSION changes on main (or this workflow changes), build TinyHand and publish
-# release v<VERSION> with just the downloads for Windows and Linux, unless it already exists.
-# Nothing is published unless both build and the Linux tests pass.
+# release v<VERSION> with just the downloads for Windows, Linux and the Mac, unless it already exists.
+# Nothing is published unless everything builds and the Linux and Mac tests pass.
 # The update feed the app reads goes to GitHub Pages (omichrome.github.io/tinyhand-win/updates).
 on:
   push:
@@ -95,8 +95,13 @@ jobs:
     with:
       delta: true
 
+  mac:
+    needs: build
+    if: needs.build.outputs.released == 'true'
+    uses: ./.github/workflows/mac.yml
+
   publish:
-    needs: [build, linux]
+    needs: [build, linux, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -107,7 +112,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: '{windows,linux,arch}'
+          pattern: '{windows,linux,arch,mac}'
           path: downloads
           merge-multiple: true
 
