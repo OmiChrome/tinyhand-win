@@ -71,6 +71,14 @@ sleep 0.3
 n=$(clicks)
 input "click"
 never "and not after Alt is let go" clicks_over "$n"
+input "press alt" "sleep 0.3" "click" "sleep 0.1" "release alt"
+sleep 1.5 # until all of that is done: wev counts one click more than once
+check "a click with Alt held does again" clicks_over "$n"
+n=$(clicks)
+input "click"
+never "and not after Alt is let go again" clicks_over "$n"
+input "key b"
+check "typing reaches the app" typed 56
 input "key esc"
 check "Esc turns it off" status_is off
 never "the app didn't get that Esc" typed 9

@@ -39,7 +39,8 @@ finish() {
     for f in "${FAILED[@]}"; do echo "  failed: $f"; done
     [ ${#FAILED[@]} -eq 0 ] || { echo "--- TinyHand.log"; tail -40 "$OUT/TinyHand.log"; }
 }
-trap 'finish; [ ${#FAILED[@]} -eq 0 ]; exit' EXIT
+# "exit" alone would keep the status from before the trap: always success.
+trap 'finish; exit $((${#FAILED[@]} > 0))' EXIT
 
 check() { # check <what> <command...>: the command has to succeed within 4 seconds
     local what=$1

@@ -73,7 +73,7 @@ check "a click with Alt held does" clicks_over "$n"
 check "so does the wheel" grep -q "axis: 0 (vertical)" "$OUT/wev.log"
 sleep 0.3
 n=$(clicks)
-input "move 305 255" "sleep 0.1" "click"
+input "click"
 never "and not after Alt is let go" clicks_over "$n"
 if [ "$KEYS" = sway ]; then
     input "key b"

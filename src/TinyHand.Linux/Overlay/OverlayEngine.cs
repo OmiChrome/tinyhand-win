@@ -72,6 +72,7 @@ internal sealed class OverlayEngine : IDisposable
     public string BackendName => backend?.Name ?? "none";
     public bool Available => backend != null;
     public bool SeesPointerWhilePassingThrough => backend?.SeesPointerWhilePassingThrough ?? false;
+    public bool SeesModifiers => backend?.SeesModifiers ?? false;
     public double Now => clock.Elapsed.TotalSeconds;
 
     public OverlayEngine(Func<OverlayEngine, Backend?> connect)

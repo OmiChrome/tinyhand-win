@@ -26,8 +26,8 @@ internal static class Bus
 
 /// <summary>
 /// KDE Plasma: the same service KDE's own apps register their shortcuts with, so they also show up in
-/// System Settings. Esc is registered only while the pointer is on. Plasma can't tell an app that a
-/// lone modifier is held, so the overlay takes the keyboard to see the interact key.
+/// System Settings. Esc is registered only while the pointer is on. The interact key
+/// isn't a shortcut, so the overlay asks KWin for it; where KWin is too old, it takes the keyboard to see it.
 /// </summary>
 internal sealed class KdeShortcuts : ShortcutSource
 {

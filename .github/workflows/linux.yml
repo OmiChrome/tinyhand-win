@@ -149,6 +149,8 @@ jobs:
       - name: Install the Arch package and the desktop
         run: |
           pacman -Syu --noconfirm --needed dbus imagemagick jq ttf-dejavu ${{ matrix.packages }}
+          # Every real system has one; without it no program can use the session bus.
+          systemd-machine-id-setup && dbus-uuidgen --ensure
           pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
           tinyhand --version
 
@@ -197,6 +199,7 @@ jobs:
           docker run --rm --privileged -v /dev:/dev -v /run/udev:/run/udev:ro -v "$PWD:/work" -w /work \
             -e AQ_DRM_DEVICES archlinux:latest bash -ec '
             pacman -Syu --noconfirm --needed dbus imagemagick jq hyprland seatd grim wev python mesa
+            systemd-machine-id-setup && dbus-uuidgen --ensure
             pacman -U --noconfirm tinyhand-linux-x86_64.pkg.tar.zst
             tests/linux/desktop.sh /usr/bin/tinyhand /work/screens hyprland'
 
