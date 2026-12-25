@@ -16,7 +16,7 @@
   <a href="https://github.com/OmiChrome/tinyhand-win/releases/download/v{{VERSION}}/tinyhand-linux-x86_64.pkg.tar.zst"><img src="https://img.shields.io/badge/Arch_Linux-Package-1793D1?style=for-the-badge&logo=archlinux&logoColor=white" alt="Download the Arch Linux package" /></a>
 </p>
 
-<p align="center"><sub>Windows 10 or later, or Linux with X11 or Wayland · x64 · the installer and the AppImage update themselves</sub></p>
+<p align="center"><sub>Windows 10 or later, or Linux with X11 or Wayland · x64 · every download updates itself</sub></p>
 
 <p align="center">
   <b>Ctrl+Alt+A</b> on/off &nbsp;·&nbsp; <b>Click</b> to tap &nbsp;·&nbsp; <b>Drag</b> to draw &nbsp;·&nbsp; <b>Alt+Click</b> for real &nbsp;·&nbsp; <b>Esc</b> to exit

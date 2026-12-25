@@ -1,3 +1,4 @@
+using Avalonia.Input.Platform;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -40,16 +41,24 @@ internal sealed class UpdateWindow : Window
     public void ShowDownloading(string version, int percent) =>
         Set($"Downloading TinyHand {version}", percent > 0 ? $"{percent}% downloaded. You can keep working." : "Starting the download…", progress: percent);
 
-    public void ShowReady(string version)
+    public void ShowInstalling(string version) => Set($"Installing TinyHand {version}…", "TinyHand restarts when it's done.", progress: -1);
+
+    public void ShowReady(string version, bool asksPassword)
     {
-        Set($"TinyHand {version} is ready", "Restart TinyHand to finish updating. If you choose Later, it updates the next time TinyHand quits.", progress: null);
+        Set($"TinyHand {version} is ready", asksPassword
+            ? "Restart TinyHand to finish updating. pacman installs it, so you'll be asked for your password. If you choose Later, TinyHand asks again."
+            : "Restart TinyHand to finish updating. If you choose Later, it updates the next time TinyHand quits.", progress: null);
         AddButton("Later", Hide, accent: false);
         AddButton("Restart now", () => RestartClicked?.Invoke(), accent: true);
     }
 
-    public void ShowMessage(string heading, string message)
+    public void ShowMessage(string heading, string message, string? command = null)
     {
-        Set(heading, message, progress: null);
+        Set(heading, command == null ? message : $"{message}\n{command}", progress: null);
+        if (command != null)
+        {
+            AddButton("Copy", () => Clipboard?.SetTextAsync(command), accent: false);
+        }
         AddButton("OK", Hide, accent: true);
     }
 

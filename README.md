@@ -45,7 +45,7 @@ curl -LO https://github.com/OmiChrome/tinyhand-win/releases/latest/download/tiny
 sudo pacman -U tinyhand-linux-x86_64.pkg.tar.zst
 ```
 
-**Anything else** (glibc 2.35 or newer): the [AppImage](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage) updates itself. Make it executable and run it; if it asks for FUSE, install `fuse2`. There is also a plain [tar.gz](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.tar.gz).
+**Anything else** (glibc 2.35 or newer): the [AppImage](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.AppImage): make it executable and run it. If it asks for FUSE, install `fuse2`. There is also a plain [tar.gz](https://github.com/OmiChrome/tinyhand-win/releases/latest/download/TinyHand-linux-x86_64.tar.gz).
 
 It works the same as on Windows, except where the desktop decides otherwise:
 
@@ -59,7 +59,8 @@ It works the same as on Windows, except where the desktop decides otherwise:
 - On Wayland, scrolling reaches the app only while you hold **Alt**, and a menu stays usable only as long as you hold it.
 - Where the window manager moves windows with Alt+click (Xfce, Openbox...), hold **Ctrl** to click for real. You can pick the key in Settings.
 - Opening at sign-in is off until you turn it on in Settings.
-- Commands for scripts and key bindings: `tinyhand toggle`, `on`, `off`, `clear`, `settings`, `status`, `quit`.
+- Every download looks for new versions by itself and installs them when you restart or quit TinyHand; you can turn that off in Settings. The Arch package goes through `pacman`, so it asks for your password first (this needs `polkit`; without it, TinyHand shows you the command). Version 1.1.0 of the Arch package and the tar.gz can't do this yet: install a newer one once by hand.
+- Commands for scripts and key bindings: `tinyhand toggle`, `on`, `off`, `clear`, `settings`, `update`, `status`, `quit`.
 
 <div align="center">
 

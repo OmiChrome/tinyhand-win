@@ -37,5 +37,6 @@ mv "$out/TinyHand.AppImage" "$out/TinyHand-linux-x86_64.AppImage"
 echo "Packing the tar.gz..."
 cp LICENSE packaging/linux/tinyhand.desktop "$app/"
 cp assets/AppIcon.png "$app/tinyhand.png"
+echo tar.gz >"$app/package" # how this copy updates itself (PackageUpdate.cs)
 tar -C "$stage" --owner=0 --group=0 -czf "$out/TinyHand-linux-x86_64.tar.gz" tinyhand
 ls -lh "$out"
