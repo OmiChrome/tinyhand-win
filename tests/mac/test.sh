@@ -6,7 +6,7 @@ set -u
 zip=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 mkdir -p "$2"
 out=$(cd "$2" && pwd)
-work=$(mktemp -d)
+work=$(cd "$(mktemp -d)" && pwd -P) # as TinyHand writes it in its log
 id=io.github.omichrome.tinyhand
 log=~/Library/Logs/TinyHand.log
 app=$work/Applications/TinyHand.app

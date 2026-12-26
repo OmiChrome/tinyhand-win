@@ -15,7 +15,8 @@ export DISPLAY=:$number
 start openbox openbox
 for _ in $(seq 50); do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q '#' && break; sleep 0.1; done
 if [ "${3:-}" != plain ]; then
-    start picom picom --backend xrender --config /dev/null
+    # Without a graphics card, picom's own tracking of what changed leaves black blocks behind.
+    start picom picom --backend xrender --config /dev/null --no-use-damage
 fi
 start pulseaudio pulseaudio --exit-idle-time=-1 --use-pid-file=no -n -L module-native-protocol-unix -L "module-null-sink sink_name=test"
 xsetroot -solid "#406040"
@@ -64,6 +65,12 @@ check "a drag draws a line" has_colour 40x20+700+190 12 "#8754f2"
 shot drawing
 xdotool key ctrl+alt+x
 check "Ctrl+Alt+X clears it" lacks_colour 200x20+650+190 12 "#8754f2"
+kill -STOP "$APP"
+xdotool mousemove 600 200 mousedown 1 mousemove 900 200 mouseup 1
+kill -CONT "$APP"
+check "so does one that is over before TinyHand gets to it" has_colour 40x20+700+190 12 "#8754f2"
+xdotool key ctrl+alt+x
+check "Ctrl+Alt+X clears that too" lacks_colour 200x20+650+190 12 "#8754f2"
 
 # What was repainted bit by bit has to look the same as the whole picture drawn anew.
 for x in $(seq 700 20 1240) 1180; do xdotool mousemove "$x" 420; sleep 0.02; done
