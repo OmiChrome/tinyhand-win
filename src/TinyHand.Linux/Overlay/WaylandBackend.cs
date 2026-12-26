@@ -22,7 +22,8 @@ internal sealed unsafe class WaylandBackend : Backend
 
     private uint compositor, shmGlobal, seat, layerShell, viewporter, fractional;
     private uint seatVersion;
-    private uint pointerObject, keyboard, touch;
+    private uint pointerObject, keyboard, touch, keyState;
+    private uint desktopModifiers;
     private uint enterSerial;
 
     private bool shown;
@@ -85,6 +86,10 @@ internal sealed unsafe class WaylandBackend : Backend
         public Vector2 CatcherPoint;
         public int ProbeTries;
         public (SKSizeI Full, SKSizeI Usable, SKPointI Offset)? Remembered;
+
+        // See Nudge
+        public uint Nudger, NudgerLayer, NudgerViewport;
+        public Buffer? NudgerBlank;
     }
 
     /// <summary>Null when this compositor has no layer-shell (GNOME).</summary>
@@ -166,6 +171,9 @@ internal sealed unsafe class WaylandBackend : Backend
             case "wp_fractional_scale_manager_v1":
                 fractional = Bind(name, type, 1);
                 break;
+            case "org_kde_kwin_keystate" when version >= 5: // since then it knows the modifiers
+                keyState = Bind(name, type, 5, OnKeyState);
+                break;
             case "wl_seat" when seat == 0:
                 seatVersion = Math.Min(version, 5);
                 seat = Bind(name, type, seatVersion, OnSeat);
@@ -204,6 +212,24 @@ internal sealed unsafe class WaylandBackend : Backend
                 break;
         }
     }
+
+    /// <summary>KDE says which modifiers are held, whichever app has the keyboard.</summary>
+    private void OnKeyState(int op, WlReader a)
+    {
+        uint mask = a.U() switch { 3 => 8, 4 => 4, 5 => 1, 6 => 64, _ => 0u };
+        bool down = a.U() == 3;
+        if (mask == 0 || down == ((desktopModifiers & mask) != 0))
+        {
+            return;
+        }
+        desktopModifiers ^= mask;
+        if (mask == Preferences.InteractKey.Mask())
+        {
+            Engine.SetInteracting(down);
+        }
+    }
+
+    public override bool SeesModifiers => keyState != 0;
 
     private void OnSeat(int op, WlReader a)
     {
@@ -458,12 +484,14 @@ internal sealed unsafe class WaylandBackend : Backend
                 Refresh(o);
             }
             AttachBlank(o.Catcher, ref o.CatcherViewport, ref o.CatcherBlank, usable.Width, usable.Height);
+            Nudge(o);
         });
         wl.Send(o.Catcher, 6);
     }
 
     private void StopCatching(Output o)
     {
+        EndNudge(o);
         EndProbe(o);
         EndCatcher(o);
         if (o == under)
@@ -523,9 +551,44 @@ internal sealed unsafe class WaylandBackend : Backend
             uint serial = a.U();
             int w = a.I(), h = a.I();
             wl.Send(o.ProbeLayer, 6, serial);
-            AttachBlank(o.Probe, ref o.ProbeViewport, ref o.ProbeBlank, w, h);
+            // Sway repeats this to every surface when any of them changes, also when Nudge's does.
+            if (o.ProbeBlank == null)
+            {
+                AttachBlank(o.Probe, ref o.ProbeViewport, ref o.ProbeBlank, w, h);
+                Nudge(o);
+            }
         });
         wl.Send(o.Probe, 6);
+    }
+
+    // Sway 1.12 and KWin 6 look for what is under a resting mouse just before a new surface can be found
+    // there, so it would stay with the app underneath until it moves. They look again when another surface
+    // comes and goes: this one, which shows nothing and takes no input.
+
+    private void Nudge(Output o)
+    {
+        EndNudge(o);
+        (o.Nudger, o.NudgerLayer) = MakeLayer(o, -1, (_, _) => { }, (op, a) =>
+        {
+            if (op == 0)
+            {
+                uint serial = a.U();
+                int w = a.I(), h = a.I();
+                wl.Send(o.NudgerLayer, 6, serial);
+                AttachBlank(o.Nudger, ref o.NudgerViewport, ref o.NudgerBlank, w, h);
+            }
+            EndNudge(o);
+        });
+        TakeNoInput(o.Nudger);
+        wl.Send(o.Nudger, 6);
+    }
+
+    private void EndNudge(Output o)
+    {
+        Destroy(ref o.NudgerViewport, 0);
+        Destroy(ref o.NudgerLayer, 7);
+        Destroy(ref o.Nudger, 0);
+        Free(ref o.NudgerBlank);
     }
 
     private void EndProbe(Output o)
@@ -751,7 +814,7 @@ internal sealed unsafe class WaylandBackend : Backend
             case 2:
                 hasKeyboard = false;
                 modifiers = 0;
-                if (!KeyboardHandledElsewhere)
+                if (!KeyboardHandledElsewhere && !SeesModifiers)
                 {
                     Engine.SetInteracting(false);
                 }
@@ -768,7 +831,8 @@ internal sealed unsafe class WaylandBackend : Backend
             case 4:
                 a.U();
                 modifiers = a.U();
-                if (!KeyboardHandledElsewhere)
+                // Some compositors also send this without the keyboard, and then don't say when the key is let go.
+                if (!KeyboardHandledElsewhere && !SeesModifiers && hasKeyboard)
                 {
                     uint key = Preferences.InteractKey.Mask();
                     Engine.SetInteracting(key != 0 && (modifiers & key) != 0);

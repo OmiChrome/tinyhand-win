@@ -52,7 +52,7 @@ internal sealed class ShortcutManager : IDisposable
         get
         {
             bool escape = source is { HasEscape: true } || evdev != null;
-            bool interact = source is { HasInteract: true } || evdev != null || Preferences.InteractKey == InteractKey.Off;
+            bool interact = source is { HasInteract: true } || engine.SeesModifiers || evdev != null || Preferences.InteractKey == InteractKey.Off;
             return escape && interact;
         }
     }
@@ -66,7 +66,7 @@ internal sealed class ShortcutManager : IDisposable
         work.Add(() =>
         {
             source ??= Choose();
-            if (source is not { HasInteract: true, HasEscape: true })
+            if (source is not { HasEscape: true } || !(source.HasInteract || engine.SeesModifiers))
             {
                 evdev = Evdev.TryOpen(engine, shortcuts: source == null, escape: source is not { HasEscape: true });
             }
@@ -181,12 +181,19 @@ internal sealed class ShortcutManager : IDisposable
         }
     });
 
-    public void SetActive(bool on) => work.Add(() =>
+    public void SetActive(bool on)
     {
-        active = on;
-        evdev?.SetActive(on);
-        source?.SetActive(on);
-    });
+        if (work.IsAddingCompleted)
+        {
+            return; // quitting while the pointer is on: Dispose has already put it away
+        }
+        work.Add(() =>
+        {
+            active = on;
+            evdev?.SetActive(on);
+            source?.SetActive(on);
+        });
+    }
 
     public void Dispose()
     {

@@ -51,4 +51,4 @@ if ($CopyAssets) {
     }
 }
 
-Write-Host "`nPort the changes in tinyhand/Sources to src/TinyHand, then commit the submodule bump."
+Write-Host "`nPort the changes in tinyhand/Sources to src/TinyHand (Windows, and what Linux shares) and src/TinyHand.Mac, then commit the submodule bump."

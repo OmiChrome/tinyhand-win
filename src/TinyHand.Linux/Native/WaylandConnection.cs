@@ -159,6 +159,7 @@ internal sealed class WaylandConnection : IDisposable
                     socket.Poll(100_000, SelectMode.SelectWrite);
                     continue;
                 }
+                Dispatch(); // the compositor says why before it hangs up
                 Fail($"write failed (errno {error})");
                 break;
             }

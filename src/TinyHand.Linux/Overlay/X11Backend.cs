@@ -757,13 +757,20 @@ internal sealed unsafe class X11Backend : Backend
                 hz = 60;
             }
         }
+        X11.WindowAttributes a;
+        X11.XGetWindowAttributes(display, root, &a);
         var list = new List<ScreenInfo>();
         int count;
         var monitors = X11.XRRGetMonitors(display, root, 1, &count);
         for (int i = 0; monitors != null && i < count; i++)
         {
             var m = monitors[i];
-            list.Add(new ScreenInfo(m.Name, m.X, m.Y, m.Width, m.Height, m.Height, scale, hz));
+            // Xvfb can announce a monitor that is larger than its screen; only what is inside gets shown.
+            int w = Math.Min(m.Width, a.Width - m.X), h = Math.Min(m.Height, a.Height - m.Y);
+            if (w > 0 && h > 0)
+            {
+                list.Add(new ScreenInfo(m.Name, m.X, m.Y, w, h, h, scale, hz));
+            }
         }
         if (monitors != null)
         {
@@ -771,8 +778,6 @@ internal sealed unsafe class X11Backend : Backend
         }
         if (list.Count == 0)
         {
-            X11.WindowAttributes a;
-            X11.XGetWindowAttributes(display, root, &a);
             list.Add(new ScreenInfo(1, 0, 0, a.Width, a.Height, a.Height, scale, hz));
         }
         screens = list;

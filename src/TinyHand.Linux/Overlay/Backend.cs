@@ -61,5 +61,8 @@ internal abstract class Backend : IDisposable
     /// <summary>Esc and the interact key already arrive another way, so don't take the keyboard for them.</summary>
     public virtual bool KeyboardHandledElsewhere { get; set; }
 
+    /// <summary>The desktop tells this app when Shift, Ctrl, Alt or Super go down, whichever app has the keyboard.</summary>
+    public virtual bool SeesModifiers => false;
+
     public abstract void Dispose();
 }

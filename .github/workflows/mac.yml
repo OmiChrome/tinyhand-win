@@ -1,0 +1,52 @@
+name: Mac
+
+# Builds TinyHand for the Mac and tries it out there: clicks, drawing, the shortcut, and updating itself.
+# build.yml runs it for every change, release.yml before publishing.
+on:
+  workflow_call:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and pack
+        run: ./scripts/pack-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: Releases/TinyHand-mac.*
+
+      - name: Try it out
+        run: tests/mac/test.sh Releases/TinyHand-mac.zip screens
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens Mac
+          path: screens
+
+      # What installed copies look at to update themselves (Updater.swift).
+      - name: Describe the zip for the update feed
+        run: |
+          mkdir feed
+          v=$(cat VERSION)
+          cat >feed/packages.macos.json <<JSON
+          {
+            "version": "$v",
+            "zip": {
+              "url": "https://github.com/$GITHUB_REPOSITORY/releases/download/v$v/TinyHand-mac.zip",
+              "sha256": "$(shasum -a 256 Releases/TinyHand-mac.zip | cut -d' ' -f1)",
+              "size": $(stat -f %z Releases/TinyHand-mac.zip)
+            }
+          }
+          JSON
+          python3 -m json.tool feed/packages.macos.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feed-mac
+          path: feed
