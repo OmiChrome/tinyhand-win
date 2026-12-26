@@ -318,7 +318,7 @@ internal sealed unsafe class X11Backend : Backend
 
     private void GrabButtons()
     {
-        const uint mask = (uint)(X11.ButtonPressMask | X11.ButtonReleaseMask);
+        const uint mask = (uint)(X11.ButtonPressMask | X11.ButtonReleaseMask | X11.PointerMotionMask);
         foreach (var b in Buttons)
         {
             X11.LastError = 0;
@@ -472,7 +472,10 @@ internal sealed unsafe class X11Backend : Backend
                     OnPress(e);
                     break;
                 case X11.ButtonRelease:
-                    OnRelease(*(uint*)(e + 84));
+                    OnRelease(*(int*)(e + 72), *(int*)(e + 76), *(uint*)(e + 84));
+                    break;
+                case X11.MotionNotify when swallowed > 0:
+                    Place(*(int*)(e + 72), *(int*)(e + 76));
                     break;
                 case X11.MotionNotify:
                 case X11.EnterNotify:
@@ -503,7 +506,8 @@ internal sealed unsafe class X11Backend : Backend
                     break;
             }
         }
-        if (shown && moved)
+        // During a drag the events say where the line goes; the pointer itself may already be further.
+        if (shown && moved && swallowed == 0)
         {
             Track();
         }
@@ -559,6 +563,7 @@ internal sealed unsafe class X11Backend : Backend
         {
             uint key = Preferences.InteractKey.Mask();
             bool interact = key != 0 && (state & key) != 0;
+            Engine.SetInteracting(interact); // the key may have been let go since the last look at it
             if (interact || passThrough || InRealThing(x, y))
             {
                 X11.XAllowEvents(display, X11.ReplayPointer, 0);
@@ -583,7 +588,7 @@ internal sealed unsafe class X11Backend : Backend
         }
     }
 
-    private void OnRelease(uint button)
+    private void OnRelease(int x, int y, uint button)
     {
         if (button is >= 4 and <= 7 || swallowed == 0)
         {
@@ -592,8 +597,9 @@ internal sealed unsafe class X11Backend : Backend
         lastButton = Engine.Now;
         if (--swallowed == 0)
         {
-            Track();
+            Place(x, y);
             Engine.ButtonUp();
+            moved = true;
         }
     }
 

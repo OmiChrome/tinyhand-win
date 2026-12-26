@@ -184,6 +184,19 @@ internal sealed class OverlayEngine : IDisposable
         }
         cursor = at;
         cursorKnown = true;
+        // Here and not once per frame: on a busy computer a whole line can fit between two frames.
+        if (downPoint is { } start)
+        {
+            float scale = on.Scale;
+            if (!ink.IsDrawing && Vector2.Distance(cursor, start) >= 4 * scale)
+            {
+                ink.Begin(start, (float)Math.Max(3 * scale, on.Height * 0.0055));
+            }
+            if (ink.IsDrawing)
+            {
+                ink.Extend(cursor, 1.5f * scale);
+            }
+        }
     }
 
     public void PointerGone()
@@ -450,17 +463,6 @@ internal sealed class OverlayEngine : IDisposable
         EnsureAsset();
         float scale = screen!.Scale;
 
-        if (downPoint is { } start && cursorKnown)
-        {
-            if (!ink.IsDrawing && Vector2.Distance(cursor, start) >= 4 * scale)
-            {
-                ink.Begin(start, (float)Math.Max(3 * scale, screen.Height * 0.0055));
-            }
-            if (ink.IsDrawing)
-            {
-                ink.Extend(cursor, 1.5f * scale);
-            }
-        }
         ink.Update(now, scale, damage);
 
         // The toolbar appears when the pointer comes near it.
